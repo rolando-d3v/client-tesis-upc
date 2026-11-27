@@ -2,19 +2,6 @@ import { FaDiagramProject, FaTree, FaWaveSquare } from "react-icons/fa6";
 import LeyendaNiveles from "../../../../components/nivel_riesgo/LeyendaNiveles";
 import styles from "./modelosEntrenados.module.css";
 
-const ETIQUETA_FEATURE = {
-  riesgo_clasificacion: "Clasificación del documento", log_size: "Tamaño del archivo", log_delta: "Tiempo desde el evento anterior",
-  log_eventos_hora: "Eventos en la hora", log_mb_hora: "MB en la hora", es_exterior: "Documento exterior",
-  rareza_hora: "Hora inusual para el usuario", rareza_dia: "Día inusual para el usuario", rareza_oficina: "Oficina inusual para el usuario",
-  z_size_usuario: "Tamaño frente a su habitual", log_eventos_10min: "Eventos en 10 min", log_docs_10min: "Documentos distintos en 10 min",
-  ritmo_relativo: "Ritmo frente a su habitual", dia_relativo: "Volumen del día frente a su habitual",
-  proporcion_criticas_10min: "Acumulación de acciones de alto impacto", peso_accion: "Peso de la acción",
-  accion_clasificacion: "Acción × clasificación",
-  log_descargas_10min: "Descargas y copias en 10 min", log_eliminaciones_10min: "Eliminaciones en 10 min",
-  acciones_distintas_10min: "Tipos de acción distintos en 10 min", ritmo_descargas: "Descargas frente a su habitual",
-  ritmo_eliminaciones: "Eliminaciones frente a su habitual", rareza_accion: "Acción inusual para el usuario",
-};
-
 export default function ModelosEntrenados({ modelo }) {
   const e = modelo?.entrenamiento;
   if (!e) return null;
@@ -48,10 +35,6 @@ export default function ModelosEntrenados({ modelo }) {
       </div>
       <h3 className={styles.subtitulo}>Niveles de riesgo del score combinado</h3>
       <LeyendaNiveles />
-      <details className={styles.features}>
-        <summary>{e.features.length} variables de entrada (compartidas por ambos modelos)</summary>
-        <ul>{e.features.map((f) => <li key={f}>{ETIQUETA_FEATURE[f] ?? f}<code>{f}</code></li>)}</ul>
-      </details>
     </section>
   );
 }

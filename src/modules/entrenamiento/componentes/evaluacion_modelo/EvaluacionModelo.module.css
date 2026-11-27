@@ -64,7 +64,7 @@
 .tooltip { display: flex; flex-direction: column; gap: .4rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: .8rem; box-shadow: 0 8px 24px #0f172a15; font-size: .75rem; }
 .sinCurva { height: 270px; display: grid; place-items: center; text-align: center; color: #64748b; font-size: .85rem; }
 .panel .nota { font-size: .72rem; line-height: 1.7; margin: .85rem 0 0; }
-.matriz { display: grid; grid-template-columns: 75px 1fr 1fr; gap: .6rem; margin: 1.25rem 0; }
+.matriz { display: grid; grid-template-columns: 75px minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; margin: 1.25rem 0; }
 .eje { color: #64748b; font-size: .65rem; font-weight: 700; text-align: center; align-self: center; }
 .celda { border: 2px solid transparent; border-radius: 9px; min-height: 115px; padding: .55rem; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .4rem; cursor: pointer; color: #1e293b; text-align: center; }
 .celda strong { font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -98,6 +98,6 @@
 .calidadDataset dt { color: #64748b; line-height: 1.5; }
 .calidadDataset dd { margin: .3rem 0 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 1300px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formulario { grid-template-columns: 1fr 1fr; } .boton { grid-column: 1 / -1; } }
-@media (max-width: 900px) { .graficos, .complementarias { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formulario { grid-template-columns: 1fr; } .panel { padding: .9rem; } .matriz { grid-template-columns: 55px 1fr 1fr; gap: .3rem; } .kpi { padding: .8rem; } .chart { height: 290px; } }
+@media (max-width: 900px) { .graficos, .complementarias { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formulario { grid-template-columns: 1fr; } .panel { padding: .9rem; } .matriz { grid-template-columns: 55px minmax(0, 1fr) minmax(0, 1fr); gap: .3rem; } .celda strong { font-size: 1.5rem; } .kpi { padding: .8rem; } .chart { height: 290px; } }
 @media (max-width: 600px) { .formulario.formularioEventos { grid-template-columns: 1fr; } }

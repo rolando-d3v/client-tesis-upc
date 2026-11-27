@@ -44,6 +44,7 @@ const MODELOS = BLOQUES[0].filas;
 const porcentaje = (valor) => (valor == null ? "—" : (valor * 100).toFixed(2) + "%");
 const decimal = (valor) =>
   valor == null ? "—" : Number(valor).toLocaleString("es-ES", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const entero = (valor) => Number(valor ?? 0).toLocaleString("es-PE");
 const umbralTexto = (valor) => (valor == null ? "—" : Number(valor).toFixed(3));
 
 function TablaBloque({ bloque, variantes }) {
@@ -343,27 +344,30 @@ export default function EvaluacionModelo({ ocupado = false }) {
             </article>
             <article className={styles.panel}>
               <h3>Matriz de confusión del ensemble</h3>
-              <p>Filas: etiqueta real · Columnas: predicción del ensemble</p>
+              <p>
+                Filas: etiqueta real · Columnas: predicción del ensemble ·{" "}
+                <strong>{entero(resultado.muestra.total)} eventos evaluados</strong>
+              </p>
               <div className={styles.matriz}>
                 <span />
                 <span className={styles.eje}>Pred. normal</span>
                 <span className={styles.eje}>Pred. anomalía</span>
                 <span className={styles.eje}>Real normal</span>
                 <div className={styles.celda}>
-                  <strong>{resultado.matriz.tn}</strong>
+                  <strong>{entero(resultado.matriz.tn)}</strong>
                   <span>TN · Verdaderos negativos</span>
                 </div>
                 <div className={styles.celda}>
-                  <strong>{resultado.matriz.fp}</strong>
+                  <strong>{entero(resultado.matriz.fp)}</strong>
                   <span>FP · Falsos positivos</span>
                 </div>
                 <span className={styles.eje}>Real anomalía</span>
                 <div className={styles.celda}>
-                  <strong>{resultado.matriz.fn}</strong>
+                  <strong>{entero(resultado.matriz.fn)}</strong>
                   <span>FN · Falsos negativos</span>
                 </div>
                 <div className={styles.celda}>
-                  <strong>{resultado.matriz.tp}</strong>
+                  <strong>{entero(resultado.matriz.tp)}</strong>
                   <span>TP · Verdaderos positivos</span>
                 </div>
               </div>
