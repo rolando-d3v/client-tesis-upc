@@ -6,6 +6,7 @@
 .barraAcciones button:disabled { opacity: .6; cursor: wait; }
 .barraAcciones .desbloquear { background: #047857; border-color: #047857; }
 .barraAcciones .cerrar { padding: 8px 10px; }
+.barraAcciones .enlaceHistorial { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; text-decoration: none; }
 .cuerpo { overflow-y: auto; padding: 20px; }
 .mensaje { text-align: center; color: #475569; padding: 40px; }
 

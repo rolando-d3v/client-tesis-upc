@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FaBolt, FaFileShield, FaLock } from "react-icons/fa6";
+import { Link } from "react-router";
+import { FaBolt, FaFileShield, FaLock, FaUserShield } from "react-icons/fa6";
 import { API_MACHINE } from "../../api/apiRestMachine";
 import { useEstadoEvaluacion } from "../../api/apiEvaluacion";
 import {
@@ -23,11 +24,14 @@ import InyeccionCasos from "./componentes/inyeccion_casos/InyeccionCasos";
 import BadgeNivel from "../../components/nivel_riesgo/BadgeNivel";
 import LeyendaNiveles from "../../components/nivel_riesgo/LeyendaNiveles";
 import GraficosDeteccion from "./deteccion_automatica/GraficosDeteccion";
+import VerificacionSesion, { ResultadoEvento } from "./componentes/verificacion_sesion/VerificacionSesion";
+import { ETIQUETAS_REALES, RESULTADOS, cumpleResultado, etiquetaTipo } from "./verificacion";
 import styles from "./MotorEventos.module.css";
 import { resolverInformeUsuario } from "./reporteUsuario";
 
 const MAX_FEED = 300;
-const ARCHIVO_SIMULACION = "dataset/sim_eventos_demo_20.csv";
+// Demo corta y etiquetada (server: preparar_demo_etiquetada.py), solo con eventos del periodo de prueba.
+const ARCHIVO_SIMULACION = "dataset/sim_eventos_etiquetados_demo.csv";
 const VACIO = { total: 0, criticos: 0, anomalias: 0, suma: 0 };
 const score = (valor) => (valor == null ? "—" : Number(valor).toFixed(4));
 
@@ -49,7 +53,7 @@ export default function MotorEventos() {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
-  const [filtros, setFiltros] = useState({ nivel_riesgo: "", busqueda: "" });
+  const [filtros, setFiltros] = useState({ nivel_riesgo: "", busqueda: "", resultado: "" });
   const ultimaAccion = useRef(false);
   const umbral =
     eventos[0]?.umbral_anomalia ?? estadoModelo.data?.modelos?.find((m) => m.dominio === "eventos")?.umbral ?? 0.25;
@@ -192,8 +196,9 @@ export default function MotorEventos() {
     const riesgo = filtros.nivel_riesgo;
     const cumpleRiesgo = !riesgo || (riesgo === "anomalia" ? e.es_anomalia : e.nivel_riesgo === riesgo);
     const texto = [e.id_evento, e.name_user, e.name_oficina, e.name_tipo_evento].join(" ").toLowerCase();
-    return cumpleRiesgo && texto.includes(filtros.busqueda.toLowerCase());
+    return cumpleRiesgo && cumpleResultado(e, filtros.resultado) && texto.includes(filtros.busqueda.toLowerCase());
   });
+  const hayEtiquetas = eventos.some((e) => e.verificacion);
   useEffect(() => {
     if (!inyectando) return undefined;
     const respaldo = setTimeout(() => setInyectando(false), 60000); // por si se pierde el aviso de fin
@@ -210,6 +215,7 @@ export default function MotorEventos() {
       setEventos([]);
       setResumen(VACIO);
       setSeleccionado(null);
+      setFiltros((prev) => ({ ...prev, resultado: "" }));
       setAlertaBloqueo(null);
       queryClient.invalidateQueries({ queryKey: [CLAVE_BLOQUEOS] });
     }
@@ -228,11 +234,12 @@ export default function MotorEventos() {
       </header>
       <div className={styles.modelo}>
         Entrenamiento: <strong>dt_eventos.csv</strong> · Fuente en vivo:{" "}
-        <strong>{simulador.archivo_nombre || "eventos_demo_20.csv"}</strong>
+        <strong>{simulador.archivo_nombre || "eventos_etiquetados_demo.csv"}</strong>
         <br />
         Score combinado = escala(0.40 × rareza Isolation Forest + 0.60 × rareza LSTM Autoencoder). Umbral de anomalía:{" "}
         {Number(umbral).toFixed(3)}. <strong>Bloqueo automático de la cuenta con score ≥ 75 %</strong>, con reporte
-        forense. Las métricas con etiquetas se consultan en Entrenamiento.
+        forense. Si el CSV trae <code>etiqueta_real</code>, cada evento se compara con su etiqueta revisada; las
+        métricas oficiales se consultan en Entrenamiento.
       </div>
       <LeyendaNiveles />
       {error && (
@@ -284,6 +291,12 @@ export default function MotorEventos() {
         scorePromedio={resumen.total ? (resumen.suma / resumen.total).toFixed(4) : "0.0000"}
         onFilterClick={(tipo) => setFiltros((prev) => ({ ...prev, nivel_riesgo: tipo === "todos" ? "" : tipo }))}
       />
+      <VerificacionSesion
+        verificacion={simulador.verificacion}
+        umbral={umbral}
+        filtro={filtros.resultado}
+        onFiltrar={(resultado) => setFiltros((prev) => ({ ...prev, resultado }))}
+      />
       <BannerUltimoEvento evento={seleccionado || eventos[0]} />
       <TablaBloqueos
         estado="activos"
@@ -304,6 +317,11 @@ export default function MotorEventos() {
             value={filtros.busqueda}
             onChange={(e) => setFiltros((prev) => ({ ...prev, busqueda: e.target.value }))}
           />
+          {filtros.resultado && (
+            <button type="button" onClick={() => setFiltros((prev) => ({ ...prev, resultado: "" }))}>
+              Quitar filtro: {RESULTADOS[filtros.resultado]?.plural}
+            </button>
+          )}
           {filtros.nivel_riesgo && (
             <button type="button" onClick={() => setFiltros((prev) => ({ ...prev, nivel_riesgo: "" }))}>
               Quitar filtro: {filtros.nivel_riesgo}
@@ -323,6 +341,8 @@ export default function MotorEventos() {
                 <th>Score combinado</th>
                 <th>Riesgo</th>
                 <th>Predicción</th>
+                {hayEtiquetas && <th>Etiqueta real</th>}
+                {hayEtiquetas && <th>Resultado</th>}
                 <th>Informe</th>
               </tr>
             </thead>
@@ -348,6 +368,19 @@ export default function MotorEventos() {
                     <BadgeNivel nivel={e.nivel_riesgo} />
                   </td>
                   <td>{e.es_anomalia ? "Anomalía" : "Normal"}</td>
+                  {hayEtiquetas && (
+                    <td>
+                      {e.verificacion ? ETIQUETAS_REALES[e.verificacion.etiqueta_real] : "—"}
+                      {e.verificacion?.tipo_anomalia && (
+                        <small className={styles.tipoAnomalia}>{etiquetaTipo(e.verificacion.tipo_anomalia)}</small>
+                      )}
+                    </td>
+                  )}
+                  {hayEtiquetas && (
+                    <td>
+                      <ResultadoEvento resultado={e.verificacion?.resultado} />
+                    </td>
+                  )}
                   <td>
                     <button
                       type="button"
@@ -364,6 +397,12 @@ export default function MotorEventos() {
                       <FaFileShield aria-hidden="true" />{" "}
                       {usuarioReporteCargando === String(e.id_user) ? "Buscando…" : "Reporte forense"}
                     </button>
+                    {e.id_user != null && (
+                      <Link to={`/auditoria/usuarios/${e.id_user}`} className={styles.enlaceHistorial}
+                        title="Ver toda la actividad registrada de este usuario">
+                        <FaUserShield aria-hidden="true" /> Historial
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}

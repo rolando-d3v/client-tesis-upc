@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FaFileShield, FaLock, FaLockOpen } from "react-icons/fa6";
+import { Link } from "react-router";
+import { FaFileShield, FaLock, FaLockOpen, FaUserShield } from "react-icons/fa6";
 import { useBloqueos } from "../../../../api/apiContencion";
 import ReporteForense from "../reporte_forense/ReporteForense";
 import ModalDesbloqueo from "../modal_desbloqueo/ModalDesbloqueo";
@@ -48,6 +49,7 @@ export default function TablaBloqueos({ estado = "activos", titulo, descripcion,
                   {estado !== "activos" && <td>{fechaHora(b.fecha_desbloqueo)}<small>{b.desbloqueado_por}</small></td>}
                   <td className={styles.acciones}>
                     <button type="button" onClick={() => setReporte(b.id)}><FaFileShield /> Reporte forense</button>
+                    <Link to={`/auditoria/usuarios/${b.id_user}`} className={styles.historial}><FaUserShield /> Historial</Link>
                     {b.activo && <button type="button" className={styles.desbloquear} onClick={() => setDesbloqueo(b)}><FaLockOpen /> Desbloquear</button>}
                   </td>
                 </tr>

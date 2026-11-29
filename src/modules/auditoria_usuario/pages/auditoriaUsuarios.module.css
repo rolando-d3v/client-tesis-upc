@@ -1,0 +1,27 @@
+.page { padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; min-width: 0; color: #0f172a; }
+.page > header h1 { display: flex; align-items: center; gap: 10px; font-size: 27px; margin: 0; }
+.page > header h1 svg { color: #2563eb; }
+.page > header p { font-size: 13px; color: #64748b; margin: 8px 0 0; line-height: 1.6; max-width: 900px; }
+
+.buscador { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 4px 14px; max-width: 640px; }
+.buscador svg { color: #64748b; flex-shrink: 0; }
+.buscador input { flex: 1; min-width: 0; border: 0; outline: none; font-size: 15px; padding: 10px 0; background: transparent; color: #0f172a; }
+.buscador:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+
+.panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px 24px; min-width: 0; }
+.panel h2 { margin: 0; font-size: 18px; }
+.panel header p { margin: 6px 0 0; font-size: 13px; color: #64748b; }
+.vacio { color: #64748b; text-align: center; padding: 20px; margin: 0; }
+.scroll { overflow: auto; max-height: 640px; margin-top: 16px; transition: opacity .15s; }
+.scroll table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.scroll th { background: #f8fafc; color: #475569; position: sticky; top: 0; z-index: 1; padding: 10px 12px; white-space: nowrap; }
+.scroll td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+.scroll td small { display: block; color: #64748b; font-size: 11px; margin-top: 2px; }
+.scroll tbody tr:hover td { background: #f8fafc; }
+.nombre { color: #0f172a; font-weight: 700; text-decoration: none; }
+.nombre:hover { color: #1d4ed8; text-decoration: underline; }
+.num { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.bloqueada { display: inline-flex; align-items: center; gap: 5px; color: var(--riesgo-critico-texto); font-weight: 700; white-space: nowrap; }
+.ver { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; text-decoration: none; }
+@media (max-width: 600px) { .page { padding: 16px 8px; } .page > header h1 { font-size: 21px; } .panel { padding: 16px; } }

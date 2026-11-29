@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { FaCircleCheck, FaDownload, FaFileShield, FaLock, FaLockOpen, FaTriangleExclamation, FaXmark } from "react-icons/fa6";
+import { Link } from "react-router";
+import { FaCircleCheck, FaDownload, FaFileShield, FaLock, FaLockOpen, FaTriangleExclamation, FaUserShield, FaXmark } from "react-icons/fa6";
 import { useReporteBloqueo } from "../../../../api/apiContencion";
 import { exportarElementoPDF } from "../../../../tools/exportarPDF";
 import ModalDesbloqueo from "../modal_desbloqueo/ModalDesbloqueo";
@@ -34,7 +35,7 @@ function BarraModelo({ nombre, datos }) {
   );
 }
 
-export default function ReporteForense({ idBloqueo, informeConsulta, onClose }) {
+export default function ReporteForense({ idBloqueo, informeConsulta, onClose, enlaceHistorial = true }) {
   const { data: reporteBloqueo, isLoading, isError } = useReporteBloqueo(informeConsulta ? null : idBloqueo);
   const data = informeConsulta ?? reporteBloqueo;
   const hojaRef = useRef(null);
@@ -63,12 +64,19 @@ export default function ReporteForense({ idBloqueo, informeConsulta, onClose }) 
 
   const r = data?.reporte;
   const esConsulta = r?.metadata?.tipo_reporte === "consulta";
+  const idUsuario = r?.usuario?.id_user ?? data?.id_user;
   return (
     <div className={styles.fondo} onClick={() => !desbloqueando && onClose()}>
       <div className={styles.modal} role="dialog" aria-modal="true" aria-label="Reporte forense" onClick={(e) => e.stopPropagation()}>
         <header className={styles.barraAcciones}>
           <strong>Reporte forense {data?.codigo ?? ""}</strong>
           <div>
+            {enlaceHistorial && idUsuario != null && (
+              <Link to={`/auditoria/usuarios/${idUsuario}`} className={styles.enlaceHistorial}
+                title="Toda la actividad registrada del usuario, no solo las 24 h de este reporte">
+                <FaUserShield /> Historial completo del usuario
+              </Link>
+            )}
             {data?.activo && <button type="button" className={styles.desbloquear} onClick={() => setDesbloqueando(true)}><FaLockOpen /> Desbloquear cuenta</button>}
             <button type="button" onClick={descargar} disabled={!data || generando}><FaDownload /> {generando ? "Generando…" : "Descargar PDF"}</button>
             <button type="button" className={styles.cerrar} onClick={onClose} aria-label="Cerrar"><FaXmark /></button>
