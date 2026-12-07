@@ -31,7 +31,7 @@ import { resolverInformeUsuario } from "./reporteUsuario";
 
 const MAX_FEED = 300;
 // Demo corta y etiquetada (server: preparar_demo_etiquetada.py), solo con eventos del periodo de prueba.
-const ARCHIVO_SIMULACION = "dataset/sim_eventos_etiquetados_demo.csv";
+const ARCHIVO_SIMULACION = "dataset/eventos_simulador_demo.csv";
 const VACIO = { total: 0, criticos: 0, anomalias: 0, suma: 0 };
 const score = (valor) => (valor == null ? "—" : Number(valor).toFixed(4));
 
@@ -231,8 +231,12 @@ export default function MotorEventos() {
         <span className={conexion === "Conectado" ? styles.conectado : styles.estado}>{conexion}</span>
       </header>
       <div className={styles.modelo}>
-        Entrenamiento: <strong>dt_eventos.csv</strong> · Fuente en vivo:{" "}
-        <strong>{simulador.archivo_nombre || "eventos_etiquetados_demo.csv"}</strong>
+        Entrenamiento:{" "}
+        <strong>
+          {estadoModelo.data?.modelos?.find((m) => m.dominio === "eventos")?.dataset_entrenamiento ||
+            "eventos_experimentales_auditados.csv"}
+        </strong>{" "}
+        · Fuente en vivo: <strong>{simulador.archivo_nombre || "eventos_simulador_demo.csv"}</strong>
         <br />
         Score combinado = escala(0.40 × rareza Isolation Forest + 0.60 × rareza LSTM Autoencoder). Umbral de anomalía:{" "}
         {Number(umbral).toFixed(3)}. <strong>Bloqueo automático de la cuenta con score ≥ 75 %</strong>, con reporte

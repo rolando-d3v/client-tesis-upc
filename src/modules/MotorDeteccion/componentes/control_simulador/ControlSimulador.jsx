@@ -74,7 +74,7 @@ export default function ControlSimulador({
     simuladorEstado.archivo_nombre ||
     (simuladorEstado.archivo
       ? simuladorEstado.archivo.split(/[/\\]/).pop().replace(/^sim_/, "")
-      : "dt_eventos_etiquetados_5000.csv");
+      : "eventos_simulador_demo.csv");
 
   const esTesting =
     nombreArchivoRaw.toLowerCase().includes("test") ||

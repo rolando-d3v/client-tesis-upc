@@ -164,7 +164,7 @@ export default function BannerUltimoEvento({
       <div className={styles.motivosRow}>
         <span className={styles.chipBaseLine}>
           <FaChartLine aria-hidden="true" />
-          <span>Línea base · {evento.perfil_usuario_actualizado?.fuente_linea_base || "dt_eventos.csv"}</span>
+          <span>Línea base · {evento.perfil_usuario_actualizado?.fuente_linea_base || "eventos_experimentales_auditados.csv"}</span>
         </span>
 
         {evento.motivos && evento.motivos.length > 0 && (

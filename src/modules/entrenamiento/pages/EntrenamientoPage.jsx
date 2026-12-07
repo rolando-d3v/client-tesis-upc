@@ -34,7 +34,7 @@ export default function EntrenamientoPage() {
         <div>
           <h1 className={styles.title}><FaBrain /> Entrenamiento de eventos</h1>
           <p className={styles.subtitle}>
-            Isolation Forest 0.40 + LSTM Autoencoder 0.60 (Top-{modelo?.entrenamiento?.lstm_autoencoder?.top_k_features ?? 5}) · capa puntual depurada · doble umbral operativo{modelo?.entrenamiento?.historico ? " · LSTM pre-entrenado con histórico + ajuste fino" : ""}
+            Isolation Forest 0.40 + LSTM Autoencoder 0.60 (Top-{modelo?.entrenamiento?.lstm_autoencoder?.top_k_features ?? 5}) · capa puntual depurada · doble umbral operativo
           </p>
         </div>
       </div>

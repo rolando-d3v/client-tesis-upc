@@ -6,9 +6,6 @@ export default function ModelosEntrenados({ modelo }) {
   const e = modelo?.entrenamiento;
   if (!e) return null;
   const pesos = modelo.pesos_modelos;
-  const h = e.historico;
-  const fmt = (n) => n?.toLocaleString("es-PE");
-  const fechaCorta = (iso) => new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short" });
   return (
     <section className={styles.panel} aria-labelledby="modelos-titulo">
       <h2 id="modelos-titulo">Modelos entrenados sobre {modelo.dataset_entrenamiento}</h2>
@@ -18,18 +15,13 @@ export default function ModelosEntrenados({ modelo }) {
           ` (${modelo.manifiesto_dataset.train_excluidas_politica.toLocaleString("es-PE")} excluidos por política institucional)`}
         {" "}· el periodo de {modelo.dataset_prueba} queda fuera del entrenamiento para que la evaluación sea independiente.
       </p>
-      {h && (
-        <p className={styles.sub}>
-          Composición del aprendizaje: {fmt(h.eventos)} eventos históricos ({fechaCorta(h.desde)} → {fechaCorta(h.hasta)}, {fmt(h.usuarios)} usuarios)
-          {" "}+ {fmt(h.eventos_ajuste_fino)} de ajuste fino · {fmt(h.usuarios_perfilados)} usuarios perfilados.
-        </p>
-      )}
       <div className={styles.tarjetas}>
         <article className={styles.tarjeta}>
           <h3><FaTree /> Isolation Forest <span>peso {pesos.isolation_forest * 100} %</span></h3>
           <p>Aísla eventos atípicos frente al historial del usuario: hora, oficina, tamaño o ritmo inusuales.</p>
-          <dl><div><dt>Árboles</dt><dd>{e.isolation_forest.n_estimators}</dd></div><div><dt>Muestra por árbol</dt><dd>{e.isolation_forest.max_samples}</dd></div>
-            {h && <div><dt>Peso del histórico</dt><dd>{h.peso_if} por evento (reciente = 1)</dd></div>}
+          <dl>
+            <div><dt>Árboles</dt><dd>{e.isolation_forest.n_estimators}</dd></div>
+            <div><dt>Muestra por árbol</dt><dd>{e.isolation_forest.max_samples}</dd></div>
           </dl>
         </article>
         <article className={styles.tarjeta}>
@@ -46,10 +38,7 @@ export default function ModelosEntrenados({ modelo }) {
             {e.lstm_autoencoder.top_k_features && (
               <div><dt>Error MSE</dt><dd>Top-{e.lstm_autoencoder.top_k_features} variables</dd></div>
             )}
-            {h?.lstm_pretrain && (
-              <div><dt>Pre-entrenamiento</dt><dd>{fmt(h.lstm_pretrain.secuencias)} secuencias · {h.lstm_pretrain.epocas} épocas</dd></div>
-            )}
-            <div><dt>{h?.lstm_pretrain ? "Épocas de ajuste fino" : "Épocas"}</dt><dd>{e.lstm_autoencoder.epocas_ejecutadas}</dd></div>
+            <div><dt>Épocas</dt><dd>{e.lstm_autoencoder.epocas_ejecutadas}</dd></div>
             <div><dt>Mejor pérdida de validación</dt><dd>{e.lstm_autoencoder.mejor_val_loss?.toFixed(5) ?? "—"}</dd></div>
           </dl>
         </article>

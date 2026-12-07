@@ -10,6 +10,14 @@
 .chipsAuditoria { display: flex; flex-wrap: wrap; gap: .45rem; margin: .15rem 0; }
 .chipsAuditoria span { background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: .2rem .65rem; font-size: .72rem; color: #334155; }
 .chipsAuditoria strong { color: #4c1d95; font-variant-numeric: tabular-nums; }
+.detalleAuditoria { margin-top: .45rem; border-top: 1px solid #e2e8f0; padding-top: .5rem; }
+.detalleAuditoria summary { cursor: pointer; font-weight: 700; color: #5b21b6; font-size: .74rem; user-select: none; }
+.detalleAuditoria summary:hover { text-decoration: underline; }
+.cuantilesAud, .idsPreambulo { margin: .5rem 0 .35rem; font-size: .72rem; color: #475569; line-height: 1.55; }
+.cuantilesAud code, .idsPreambulo code, .tablaAuditoria code { background: #f1f5f9; border-radius: 4px; padding: .08rem .28rem; color: #334155; font-size: .69rem; }
+.tablaAuditoria { width: 100%; min-width: 680px; border-collapse: collapse; margin-top: .4rem; font-size: .72rem; background: #fff; border: 1px solid #e2e8f0; }
+.tablaAuditoria th, .tablaAuditoria td { padding: .42rem .55rem; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+.tablaAuditoria thead th { background: #f1f5f9; color: #334155; font-weight: 700; }
 .barraModos { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .95rem 1.2rem; margin-bottom: 1rem; border: 1px solid #ddd6fe; border-radius: 12px; background: #f5f3ff; }
 .infoModos { display: flex; flex-direction: column; gap: .25rem; font-size: .76rem; color: #475569; min-width: 0; }
 .infoModos strong { color: #4c1d95; font-size: .82rem; }

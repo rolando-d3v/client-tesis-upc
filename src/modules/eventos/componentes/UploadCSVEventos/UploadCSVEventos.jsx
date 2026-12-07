@@ -36,7 +36,7 @@ export default function UploadCSVEventos({ onUpload, loading = false }) {
         <div className={styles.upload_icon}>📊</div>
         <p>Arrastra tu archivo CSV de eventos aquí o haz clic para seleccionar</p>
         <p className={styles.upload_hint}>
-          Formato: dt_eventos.csv (17 columnas — ID_EVENTO, FECHA_EVENTO, ID_USER, etc.)
+          Formato: eventos_sgd_historico_crudo.csv (17 columnas — ID_EVENTO, FECHA_EVENTO, ID_USER, etc.)
         </p>
         <input ref={inputRef} type="file" accept=".csv" onChange={handleChange} style={{ display: "none" }} />
         {file && (

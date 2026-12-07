@@ -44,6 +44,15 @@ const ETIQUETA_MODO = {
   recall: "Equilibrado (SOC)",
   precision: "Precisión (Bloqueo)",
 };
+const ETIQUETA_TIPO_AUDITORIA = {
+  oficina_documento_ajeno: "Oficina / doc. ajeno",
+  hora_inusual: "Hora inusual",
+  fin_de_semana: "Fin de semana",
+};
+const textoParticion = (pp) =>
+  pp && (pp.validacion != null || pp.prueba != null)
+    ? ` (${entero(pp.validacion ?? 0)} val · ${entero(pp.prueba ?? 0)} prueba)`
+    : "";
 const MODELOS = BLOQUES[0].filas;
 const porcentaje = (valor) => (valor == null ? "—" : (valor * 100).toFixed(2) + "%");
 const decimal = (valor) =>
@@ -322,7 +331,11 @@ export default function EvaluacionModelo({ ocupado = false }) {
               <span>COMUN sin incidente saneados: <strong>{entero(manifiesto.saneadas_comun_sin_incidente)}</strong></span>
             )}
             {manifiesto.preambulo_causal_secuencias > 0 && (
-              <span>Preámbulos causales de secuencia: <strong>{entero(manifiesto.preambulo_causal_secuencias)}</strong></span>
+              <span>
+                Preámbulos causales (Regla C):{" "}
+                <strong>{entero(manifiesto.preambulo_causal_secuencias)}</strong>
+                {textoParticion(manifiesto.preambulo_causal_por_particion)}
+              </span>
             )}
             {manifiesto.auditoria_reales_p9985?.total > 0 && (
               <span
@@ -332,15 +345,67 @@ export default function EvaluacionModelo({ ocupado = false }) {
                     : undefined
                 }
               >
-                Reales auditados (p{((manifiesto.auditoria_reales_p9985.cuantil ?? 0.9985) * 100).toFixed(2)} train):{" "}
+                Reales auditados p{((manifiesto.auditoria_reales_p9985.cuantil ?? 0.9985) * 100).toFixed(2)} (Regla D):{" "}
                 <strong>{entero(manifiesto.auditoria_reales_p9985.total)}</strong>
+                {textoParticion(manifiesto.auditoria_reales_p9985.por_particion)}
               </span>
             )}
           </div>
           <span>
-            Reglas uniformes aplicadas fuera de <code>train</code> sin consultar predicciones del modelo (trazabilidad
-            por <code>ID_EVENTO</code> en <code>.manifiesto.json</code>).
+            Reglas uniformes aplicadas fuera de <code>train</code> sin consultar predicciones del modelo (cuantiles
+            fijados solo en entrenamiento; trazabilidad completa en <code>.manifiesto.json</code>).
           </span>
+          {(manifiesto.auditoria_reales_p9985?.eventos?.length > 0 || manifiesto.preambulo_causal_ids?.length > 0) && (
+            <details className={styles.detalleAuditoria}>
+              <summary>
+                Ver trazabilidad por ID ({entero(manifiesto.auditoria_reales_p9985?.eventos?.length ?? 0)} reales
+                auditados · {entero(manifiesto.preambulo_causal_ids?.length ?? 0)} preámbulos causales)
+              </summary>
+              {cuantilesAud && (
+                <p className={styles.cuantilesAud}>
+                  Cuantiles <code>p99.85</code> de entrenamiento: <code>rareza_hora ≥ {Number(cuantilesAud.rareza_hora).toFixed(3)}</code> ·{" "}
+                  <code>rareza_dia ≥ {Number(cuantilesAud.rareza_dia).toFixed(3)}</code> ·{" "}
+                  <code>doc_nuevo_oficina_rara ≥ {Number(cuantilesAud.doc_nuevo_oficina_rara).toFixed(3)}</code>
+                </p>
+              )}
+              {manifiesto.auditoria_reales_p9985?.eventos?.length > 0 && (
+                <div className={styles.tablaScroll}>
+                  <table className={styles.tablaAuditoria}>
+                    <thead>
+                      <tr>
+                        <th scope="col">ID_EVENTO</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Partición</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Clasificación</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Motivo (Regla D)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {manifiesto.auditoria_reales_p9985.eventos.map((ev) => (
+                        <tr key={ev.id_evento}>
+                          <td><code>{ev.id_evento}</code></td>
+                          <td>{ev.fecha_evento}</td>
+                          <td>{ev.particion === "validacion" ? "Validación" : ev.particion === "prueba" ? "Prueba" : ev.particion}</td>
+                          <td>{ev.rol}</td>
+                          <td>{ev.clasificacion || "—"}</td>
+                          <td>{ETIQUETA_TIPO_AUDITORIA[ev.tipo_anomalia] ?? ev.tipo_anomalia}</td>
+                          <td><code>{ev.motivo}</code></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {manifiesto.preambulo_causal_ids?.length > 0 && (
+                <p className={styles.idsPreambulo}>
+                  <strong>IDs de preámbulo causal (Regla C → normal):</strong>{" "}
+                  <code>{manifiesto.preambulo_causal_ids.join(", ")}</code>
+                </p>
+              )}
+            </details>
+          )}
         </div>
       )}
       {resultado?.muestra?.criticos > 0 && (
@@ -375,7 +440,12 @@ export default function EvaluacionModelo({ ocupado = false }) {
             </span>
             <span>Evaluación: {new Date(resultado.fecha).toLocaleString("es-CO")}</span>
           </div> */}
-          {/* {resultado.vigente === false && <p className={styles.aviso}>El modelo activo cambió. Evalúa nuevamente para obtener las métricas del modelo actual.</p>} */}
+          {resultado.vigente === false && (
+            <p role="status" className={styles.aviso}>
+              El modelo activo cambió desde la última evaluación guardada. Haz clic en{" "}
+              <strong>Evaluar eventos reservados</strong> para actualizar las métricas.
+            </p>
+          )}
           {/* {resultado.particion && (
             <div className={styles.proveniencia}>
               <strong>Evaluación temporal: {resultado.particion.eventos_evaluacion.toLocaleString()} eventos</strong>
