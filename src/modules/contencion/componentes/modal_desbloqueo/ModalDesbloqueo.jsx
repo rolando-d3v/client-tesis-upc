@@ -1,47 +1,65 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { FaLockOpen } from "react-icons/fa6";
 import { useDesbloquearCuenta } from "../../../../api/apiContencion";
 import { porcentaje } from "../../formato";
+import { useDialogoModal } from "../../useDialogoModal";
 import styles from "./modalDesbloqueo.module.css";
 
 const MIN_JUSTIFICACION = 10;
 
-export default function ModalDesbloqueo({ bloqueo, onClose }) {
+export default function ModalDesbloqueo({ bloqueo, onClose, disparador, focoAlternativo }) {
+  const id = useId();
+  const dialogoRef = useRef(null);
+  const cancelarRef = useRef(null);
   const [justificacion, setJustificacion] = useState("");
   const desbloquear = useDesbloquearCuenta();
   const valida = justificacion.trim().length >= MIN_JUSTIFICACION;
 
+  useDialogoModal(dialogoRef, cancelarRef, disparador, focoAlternativo);
+
   const confirmar = (e) => {
     e.preventDefault();
-    if (!valida) return;
+    if (!valida || desbloquear.isPending) return;
     desbloquear.mutate({ idUser: bloqueo.id_user, justificacion: justificacion.trim() }, {
-      onSuccess: () => { toast.success(`Cuenta de ${bloqueo.nombre_usuario} desbloqueada`); onClose(); },
-      onError: (error) => toast.error(error?.response?.data?.detail ?? "No se pudo desbloquear la cuenta."),
+      onSuccess: () => { toast.success(`Cuenta de ${bloqueo.nombre_usuario} desbloqueada`); onClose(true); },
     });
   };
 
-  return (
-    <div className={styles.fondo} onClick={() => !desbloquear.isPending && onClose()}>
-      <form className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="titulo-desbloqueo"
-        onClick={(e) => e.stopPropagation()} onSubmit={confirmar}>
-        <h3 id="titulo-desbloqueo"><FaLockOpen /> Desbloquear cuenta</h3>
+  return createPortal(
+    <dialog ref={dialogoRef} className={styles.modal} data-modal-contencion aria-labelledby={id + "-titulo"}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !desbloquear.isPending) onClose(false);
+      }}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!desbloquear.isPending) onClose(false);
+      }}>
+      <form className={styles.formulario} onSubmit={confirmar}>
+        <h3 id={id + "-titulo"}><FaLockOpen aria-hidden="true" /> Desbloquear cuenta</h3>
         <p>
-          <strong>{bloqueo.nombre_usuario}</strong> (ID {bloqueo.id_user}) fue bloqueado por el bloqueo {bloqueo.codigo}
-          con un score de {porcentaje(bloqueo.score_final)}. La acción queda registrada con tu usuario y la justificación.
+          Se restablecerá el acceso de <strong>{bloqueo.nombre_usuario ?? bloqueo.reporte?.usuario?.nombre ?? bloqueo.id_user}</strong> (ID {bloqueo.id_user}).
+          Reporte {bloqueo.codigo}, riesgo {porcentaje(bloqueo.score_final ?? bloqueo.reporte?.evaluacion_modelos?.score_final)}.
+          El sistema registrará quién confirmó el desbloqueo y su justificación.
         </p>
-        <label htmlFor="justificacion">Justificación del desbloqueo</label>
-        <textarea id="justificacion" rows={4} autoFocus value={justificacion} maxLength={2000}
-          placeholder="Ej.: La jefatura confirmó que la descarga masiva corresponde al cierre mensual autorizado."
+        <label htmlFor={id + "-justificacion"}>Justificación del desbloqueo</label>
+        <textarea id={id + "-justificacion"} rows={4} value={justificacion} maxLength={2000}
+          aria-describedby={id + "-ayuda"} disabled={desbloquear.isPending}
+          placeholder="Indica qué verificaste y por qué corresponde restablecer el acceso."
           onChange={(e) => setJustificacion(e.target.value)} />
-        <small>{valida ? "Listo para confirmar." : `Mínimo ${MIN_JUSTIFICACION} caracteres (${justificacion.trim().length}).`}</small>
+        <small id={id + "-ayuda"}>{valida ? "Listo para confirmar." : `Mínimo ${MIN_JUSTIFICACION} caracteres (${justificacion.trim().length}).`}</small>
+        {desbloquear.isError && <p role="alert" className={styles.error}>
+          {desbloquear.error?.response?.data?.detail ?? "No se pudo desbloquear la cuenta."}
+        </p>}
         <div className={styles.acciones}>
-          <button type="button" onClick={onClose} disabled={desbloquear.isPending}>Cancelar</button>
+          <button ref={cancelarRef} type="button" onClick={() => onClose(false)} disabled={desbloquear.isPending}>Cancelar</button>
           <button type="submit" className={styles.confirmar} disabled={!valida || desbloquear.isPending}>
             {desbloquear.isPending ? "Desbloqueando…" : "Confirmar desbloqueo"}
           </button>
         </div>
       </form>
-    </div>
+    </dialog>,
+    document.body,
   );
 }

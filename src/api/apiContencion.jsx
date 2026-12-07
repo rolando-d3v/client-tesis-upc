@@ -59,6 +59,9 @@ export const useDesbloquearCuenta = () => {
       (await api.post(`/contencion/cuentas/${idUser}/desbloquear`, { justificacion })).data,
     onSuccess: (bloqueo) => {
       queryClient.invalidateQueries({ queryKey: [CLAVE_BLOQUEOS] });
+      queryClient.setQueryData(["contencion_reporte", bloqueo.id], (reporte) =>
+        reporte ? { ...reporte, ...bloqueo, activo: false } : reporte,
+      );
       queryClient.invalidateQueries({ queryKey: ["contencion_reporte", bloqueo.id] });
       queryClient.invalidateQueries({ queryKey: [CLAVE_HISTORIAL, String(bloqueo.id_user)] });
       queryClient.invalidateQueries({ queryKey: ["contencion_cuentas"] });

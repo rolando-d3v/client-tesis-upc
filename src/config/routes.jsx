@@ -2,7 +2,6 @@ import { createBrowserRouter, Navigate } from "react-router";
 import LayoutLogin from "../modules/auth/pages/login/layout-login/LayoutLogin";
 import { PrivateRoute, PublicRoute } from "./PrivateRoutes";
 import MainLayout from "../layout/admin_layout/layout/MainLayout";
-import TablaPage from "../modules/auth/pages/tabla/Tabla";
 
 // Eventos — Risk Dashboard
 import CargaCSVEventos from "../modules/eventos/pages/CargaCSVEventos/CargaCSVEventos";
@@ -62,10 +61,6 @@ export const router = createBrowserRouter([
           {
             path: "/user",
             element: <ComingSoon title="Gestión de Colegios" />,
-          },
-          {
-            path: "/user/tabla",
-            element: <TablaPage />,
           },
         ],
       },

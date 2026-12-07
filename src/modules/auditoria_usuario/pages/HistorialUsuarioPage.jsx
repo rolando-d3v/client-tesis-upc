@@ -127,10 +127,10 @@ function Contenido({ idUser }) {
     tablaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const verInforme = async (evento) => {
+  const verInforme = async (evento, disparador) => {
     setInformeCargando(evento.registro_id);
     try {
-      setInforme(await getInformeEventoAPI(evento.registro_id));
+      setInforme({ informeConsulta: await getInformeEventoAPI(evento.registro_id), disparador });
     } catch (e) {
       toast.error(e?.response?.data?.detail ?? "No se pudo generar el informe del evento.");
     } finally {
@@ -355,7 +355,7 @@ function Contenido({ idUser }) {
       </p>
 
       {reporte && <ReporteForense idBloqueo={reporte} enlaceHistorial={false} onClose={() => setReporte(null)} />}
-      {informe && <ReporteForense informeConsulta={informe} enlaceHistorial={false} onClose={() => setInforme(null)} />}
+      {informe && <ReporteForense {...informe} enlaceHistorial={false} onClose={() => setInforme(null)} />}
     </article>
   );
 }

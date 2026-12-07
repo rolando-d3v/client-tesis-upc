@@ -21,30 +21,14 @@ export default function SidebarAdmin() {
   const navigate = useNavigate();
   const location = useLocation();
 
-
   const eventosLinks = [
-    { id: 6, url: "/entrenamiento", name: "Entrenamiento de eventos", icon: <FaBrain /> },
+    { id: 6, url: "/entrenamiento", name: "Entrenamiento", icon: <FaBrain /> },
     { id: 7, url: "/eventos/motor-deteccion", name: "Detección en tiempo real", icon: <FaBolt /> },
     { id: 8, url: "/eventos/cuentas-bloqueadas", name: "Cuentas bloqueadas", icon: <FaUserLock /> },
     { id: 10, url: "/auditoria/usuarios", name: "Auditoría de usuarios", icon: <FaUserShield /> },
-    {
-      id: 1,
-      url: "/carga_eventos",
-      name: "Cargar dataset de eventos",
-      icon: <FaFileCsv />,
-    },
-    {
-      id: 3,
-      url: "/eventos/usuarios",
-      name: "Actividad por usuario",
-      icon: <FaUsers />,
-    },
-    {
-      id: 5,
-      url: "/eventos/clasificacion",
-      name: "Análisis de eventos",
-      icon: <FaShieldHalved />,
-    },
+    { id: 1, url: "/carga_eventos", name: "Cargar dataset", icon: <FaFileCsv /> },
+    { id: 3, url: "/eventos/usuarios", name: "Actividad por usuario", icon: <FaUsers />},
+    { id: 5, url: "/eventos/clasificacion", name: "Análisis de eventos", icon: <FaShieldHalved />},
   ];
 
   const handleLogout = async () => {
@@ -63,8 +47,6 @@ export default function SidebarAdmin() {
         <img src={logo} alt="logo_machine" />
         <span>Sistema Predictivo</span>
       </div>
-
-     
 
       <hr className={styles.divider} />
 
@@ -91,16 +73,19 @@ export default function SidebarAdmin() {
         Ensemble de modelos
       </div>
       <div style={{ padding: "8px 12px", color: "#cbd5e1", fontSize: "0.78rem", lineHeight: 1.6 }}>
-        <div><FaChartLine style={{ marginRight: 7, color: "#38bdf8" }} />Isolation Forest · 40%</div>
-        <div><FaChartLine style={{ marginRight: 7, color: "#c084fc" }} />LSTM Autoencoder · 60%</div>
+        <div>
+          <FaChartLine style={{ marginRight: 7, color: "#38bdf8" }} />
+          Isolation Forest · 40%
+        </div>
+        <div>
+          <FaChartLine style={{ marginRight: 7, color: "#c084fc" }} />
+          LSTM Autoencoder · 60%
+        </div>
       </div>
 
       <div className={styles.spacer}>
         <hr className={styles.divider} />
-        <button
-          onClick={handleLogout}
-          className={`${styles.link} ${styles.logoutBtn}`}
-        >
+        <button onClick={handleLogout} className={`${styles.link} ${styles.logoutBtn}`}>
           <span className={`${styles.icon} ${styles.logoutIcon}`}>
             <FaPowerOff />
           </span>

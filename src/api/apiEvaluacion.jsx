@@ -69,6 +69,19 @@ export const useEvaluarDatasetEventos = () => {
   });
 };
 
+export const useCambiarModoEventos = () => {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationKey: ["evaluacion_eventos"],
+    mutationFn: async (modo) =>
+      (await api.post("/evaluacion/eventos/modo", {}, { params: { modo }, timeout: 60_000 })).data,
+    onSuccess: () => {
+      cliente.invalidateQueries({ queryKey: ["evaluacion_estado"] });
+      cliente.invalidateQueries({ queryKey: ["evaluacion", "eventos"] });
+    },
+  });
+};
+
 export const useBorrarUltimaEvaluacion = () => {
   const cliente = useQueryClient();
   return useMutation({

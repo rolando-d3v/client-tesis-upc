@@ -87,24 +87,24 @@ export default function GraficosDeteccion({ eventos = [], filtros = {}, setFiltr
               <AreaChart data={puntos} margin={{ top: 12, right: 12, bottom: 4, left: -18 }} accessibilityLayer>
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity={0.18} />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity={0.01} />
+                    <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="#e8edf3" strokeDasharray="3 4" />
+                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
                 <XAxis dataKey="orden" axisLine={false} tickLine={false} minTickGap={28}
-                  tick={{ fill: "#64748b", fontSize: 11 }} tickMargin={12} />
+                  tick={{ fill: "var(--text)", fontSize: 11 }} tickMargin={12} />
                 <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} axisLine={false} tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={(valor) => formatoScore(valor)} />
+                  tick={{ fill: "var(--text)", fontSize: 11 }} tickFormatter={(valor) => formatoScore(valor)} />
                 {NIVELES_RIESGO.map((n) => <ReferenceArea key={`banda-${n.id}`} y1={n.desde} y2={n.hasta} fill={n.color} fillOpacity={0.07} ifOverflow="hidden" />)}
                 {NIVELES_RIESGO.slice(1).map((n) => <ReferenceLine key={n.id} y={n.desde} stroke={n.color} strokeDasharray="5 5" strokeOpacity={0.8} />)}
                 {/* Sin etiqueta dentro del gráfico: el umbral suele quedar pegado a la línea de "Crítico" (0.75) y
                     el texto tapaba la serie. Se identifica en la leyenda inferior. */}
-                <ReferenceLine y={umbralAnomalia} stroke="#7c3aed" strokeWidth={2} />
-                <Tooltip content={<TooltipScore />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
-                <Area type="linear" dataKey="score" name="Score de riesgo" stroke="#2563eb" strokeWidth={2.5}
+                <ReferenceLine y={umbralAnomalia} stroke="var(--text-h)" strokeDasharray="8 4" strokeWidth={2} />
+                <Tooltip content={<TooltipScore />} cursor={{ stroke: "var(--text)", strokeDasharray: "3 3" }} />
+                <Area type="linear" dataKey="score" name="Score de riesgo" stroke="var(--accent)" strokeWidth={2.5}
                   fill={`url(#${gradientId})`} isAnimationActive={false}
-                  dot={puntuados.length === 1 ? { r: 4, fill: "#2563eb", stroke: "#fff", strokeWidth: 2 } : false}
+                  dot={puntuados.length === 1 ? { r: 4, fill: "var(--accent)", stroke: "#fff", strokeWidth: 2 } : false}
                   activeDot={{ r: 5, stroke: "#fff", strokeWidth: 3 }} />
               </AreaChart>
             </ResponsiveContainer>
@@ -117,8 +117,8 @@ export default function GraficosDeteccion({ eventos = [], filtros = {}, setFiltr
           )}
         </div>
         <div className={styles.chartFooter}>
-          <span><i className={styles.legendBlue} />Score combinado</span>
-          <span><i style={{ color: "#7c3aed" }} />Umbral de anomalía ≥ {formatoUmbral(umbralAnomalia)}</span>
+          <span><i className={styles.legendScore} />Score combinado</span>
+          <span><i className={styles.legendThreshold} />Umbral de anomalía ≥ {formatoUmbral(umbralAnomalia)}</span>
           {NIVELES_RIESGO.slice(1).map((n) => <span key={n.id}><i style={{ color: n.color, borderTopStyle: "dashed" }} />{n.etiqueta} ≥ {formatoScore(n.desde)}</span>)}
         </div>
       </section>

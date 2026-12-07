@@ -39,7 +39,6 @@ export default function MotorEventos() {
   const estadoModelo = useEstadoEvaluacion();
   const queryClient = useQueryClient();
   const [reporte, setReporte] = useState(null);
-  const [informeConsulta, setInformeConsulta] = useState(null);
   const [usuarioReporteCargando, setUsuarioReporteCargando] = useState(null);
   const consultaReportePendiente = useRef(false);
   const [alertaBloqueo, setAlertaBloqueo] = useState(null);
@@ -114,7 +113,7 @@ export default function MotorEventos() {
               {
                 description: bloqueo.motivo,
                 duration: 10000,
-                action: { label: "Ver reporte", onClick: () => setReporte(bloqueo.id) },
+                action: { label: "Ver reporte", onClick: (event) => setReporte({ idBloqueo: bloqueo.id, disparador: event.currentTarget }) },
               },
             );
             queryClient.invalidateQueries({ queryKey: [CLAVE_BLOQUEOS] });
@@ -173,14 +172,13 @@ export default function MotorEventos() {
       setSubiendo(false);
     }
   };
-  const verReporteUsuario = async (evento) => {
+  const verReporteUsuario = async (evento, disparador) => {
     if (consultaReportePendiente.current) return;
     consultaReportePendiente.current = true;
     setUsuarioReporteCargando(String(evento.id_user));
     try {
       const resultado = await resolverInformeUsuario(evento, getUltimoBloqueoUsuarioAPI, getInformeEventoAPI);
-      setReporte(resultado.idBloqueo ?? null);
-      setInformeConsulta(resultado.informeConsulta ?? null);
+      setReporte({ ...resultado, disparador, idEventoSeleccionado: evento.id_evento });
     } catch (e) {
       if (e.code === "SIN_EVIDENCIA_PERSISTIDA") {
         toast.info(e.message);
@@ -276,7 +274,7 @@ export default function MotorEventos() {
               Score {(alertaBloqueo.score_final * 100).toFixed(1)} % · {alertaBloqueo.motivo} · {alertaBloqueo.codigo}
             </span>
           </div>
-          <button type="button" onClick={() => setReporte(alertaBloqueo.id)}>
+          <button type="button" onClick={(event) => setReporte({ idBloqueo: alertaBloqueo.id, disparador: event.currentTarget })}>
             Ver reporte forense
           </button>
           <button type="button" onClick={() => setAlertaBloqueo(null)}>
@@ -388,10 +386,10 @@ export default function MotorEventos() {
                       disabled={usuarioReporteCargando !== null}
                       aria-label={`Ver reporte forense de ${e.name_user || `usuario ${e.id_user}`}`}
                       aria-busy={usuarioReporteCargando === String(e.id_user)}
-                      title="Ver el informe forense del usuario y el evento registrado"
+                      title="Ver el reporte del bloqueo de la cuenta o el informe del evento"
                       onClick={(click) => {
                         click.stopPropagation();
-                        verReporteUsuario(e);
+                        verReporteUsuario(e, click.currentTarget);
                       }}
                     >
                       <FaFileShield aria-hidden="true" />{" "}
@@ -418,8 +416,7 @@ export default function MotorEventos() {
           </button>
         )}
       </section>
-      {reporte && <ReporteForense idBloqueo={reporte} onClose={() => setReporte(null)} />}
-      {informeConsulta && <ReporteForense informeConsulta={informeConsulta} onClose={() => setInformeConsulta(null)} />}
+      {reporte && <ReporteForense {...reporte} onClose={() => setReporte(null)} />}
     </div>
   );
 }

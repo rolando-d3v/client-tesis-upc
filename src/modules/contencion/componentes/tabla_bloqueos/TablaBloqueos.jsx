@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { FaFileShield, FaLock, FaLockOpen, FaUserShield } from "react-icons/fa6";
 import { useBloqueos } from "../../../../api/apiContencion";
@@ -13,12 +13,13 @@ export default function TablaBloqueos({ estado = "activos", titulo, descripcion,
   const { data: bloqueos = [], isLoading, isError } = useBloqueos(estado);
   const [reporte, setReporte] = useState(null);
   const [desbloqueo, setDesbloqueo] = useState(null);
+  const tituloRef = useRef(null);
 
   return (
     <section className={styles.panel}>
       <header className={styles.cabecera}>
         <div>
-          <h2>{estado === "activos" ? <FaLock /> : <FaLockOpen />} {titulo}</h2>
+          <h2 ref={tituloRef} tabIndex={-1}>{estado === "activos" ? <FaLock /> : <FaLockOpen />} {titulo}</h2>
           {descripcion && <p>{descripcion}</p>}
         </div>
         <span className={bloqueos.length && estado === "activos" ? styles.contadorAlerta : styles.contador}>{bloqueos.length}</span>
@@ -58,8 +59,8 @@ export default function TablaBloqueos({ estado = "activos", titulo, descripcion,
           </table>
         </div>
       )}
-      {reporte && <ReporteForense idBloqueo={reporte} onClose={() => setReporte(null)} />}
-      {desbloqueo && <ModalDesbloqueo bloqueo={desbloqueo} onClose={() => setDesbloqueo(null)} />}
+      {reporte && <ReporteForense idBloqueo={reporte} onClose={() => setReporte(null)} focoAlternativo={tituloRef} />}
+      {desbloqueo && <ModalDesbloqueo bloqueo={desbloqueo} onClose={() => setDesbloqueo(null)} focoAlternativo={tituloRef} />}
     </section>
   );
 }

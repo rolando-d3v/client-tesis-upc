@@ -177,7 +177,7 @@ export default function TablaEventosUsuario({ idUser, filtros, setFiltros, accio
                       <td><BadgeNivel nivel={e.nivel_riesgo} /></td>
                       <td data-pdf-ignore="true">
                         <button type="button" className={styles.informe} disabled={informeCargando != null}
-                          aria-busy={informeCargando === e.registro_id} onClick={() => onVerInforme(e)}
+                          aria-busy={informeCargando === e.registro_id} onClick={(event) => onVerInforme(e, event.currentTarget)}
                           title="Informe forense de este evento con la actividad de las 24 h previas">
                           <FaFileShield aria-hidden="true" /> {informeCargando === e.registro_id ? "Abriendo…" : "Informe"}
                         </button>

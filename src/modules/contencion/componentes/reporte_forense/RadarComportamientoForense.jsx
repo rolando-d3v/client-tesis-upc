@@ -41,8 +41,8 @@ export default function RadarComportamientoForense({ reporte }) {
               <desc id={`${id}-descripcion`}>{disponibles.map((dato) => `${dato.etiqueta}: ${valorTexto(dato)}`).join(". ")}</desc>
               {[25, 50, 75, 100].map((nivel) => (
                 <g key={nivel}>
-                  <polygon points={puntos(nivel)} fill={nivel === 100 ? "#f8fafc" : "none"}
-                    stroke="#cbd5e1" strokeWidth="1" />
+                  <polygon points={puntos(nivel)} fill={nivel === 100 ? "var(--bg)" : "none"}
+                    stroke="var(--border)" strokeWidth="1" />
                 </g>
               )).reverse()}
               {disponibles.map((dato, i) => {
@@ -51,23 +51,23 @@ export default function RadarComportamientoForense({ reporte }) {
                 const ancla = Math.abs(etiqueta.x - CENTRO.x) < 8 ? "middle" : etiqueta.x > CENTRO.x ? "start" : "end";
                 return (
                   <g key={dato.id}>
-                    <line x1={CENTRO.x} y1={CENTRO.y} x2={fin.x} y2={fin.y} stroke="#cbd5e1" />
-                    <text x={etiqueta.x} y={etiqueta.y - 6} textAnchor={ancla} fill="#334155" fontSize="14" fontFamily="Arial, sans-serif">
+                    <line x1={CENTRO.x} y1={CENTRO.y} x2={fin.x} y2={fin.y} stroke="var(--border)" />
+                    <text x={etiqueta.x} y={etiqueta.y - 6} textAnchor={ancla} fill="var(--text-h)" fontSize="14" fontFamily="Arial, sans-serif">
                       {dato.lineas.map((linea, index) => <tspan key={linea} x={etiqueta.x} dy={index ? 17 : 0}>{linea}</tspan>)}
                     </text>
                   </g>
                 );
               })}
-              <polygon points={perfil} fill="#2563eb" fillOpacity="0.15" stroke="#2563eb" strokeWidth="2.5" />
+              <polygon points={perfil} fill="var(--accent)" fillOpacity="0.15" stroke="var(--accent)" strokeWidth="2.5" />
               {disponibles.map((dato, i) => {
                 const p = punto(i, disponibles.length, RADIO * dato.valor / 100);
-                return <circle key={dato.id} cx={p.x} cy={p.y} r="4" fill="#2563eb" stroke="#fff" strokeWidth="1.5">
+                return <circle key={dato.id} cx={p.x} cy={p.y} r="4" fill="var(--accent)" stroke="#fff" strokeWidth="1.5">
                   <title>{dato.etiqueta}: {valorTexto(dato)}</title>
                 </circle>;
               })}
               {[25, 50, 75, 100].map((nivel) => (
                 <text key={nivel} x={CENTRO.x + 7} y={CENTRO.y - RADIO * nivel / 100 + 4}
-                  fill="#64748b" fontSize="11" fontFamily="Arial, sans-serif">{nivel}</text>
+                  fill="var(--text)" fontSize="11" fontFamily="Arial, sans-serif">{nivel}</text>
               ))}
             </svg>
             <figcaption><i aria-hidden="true" /> Perfil registrado · escala de 0 a 100</figcaption>

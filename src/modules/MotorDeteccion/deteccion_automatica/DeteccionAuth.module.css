@@ -1,6 +1,6 @@
 .container {
-  --ink: #0f172a;
-  --muted: #64748b;
+  --ink: var(--text-h);
+  --muted: var(--text);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -16,7 +16,7 @@
 .chartCard {
   min-width: 0;
   padding: 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 2px 6px #0f172a03;
@@ -39,7 +39,7 @@
 .chartHeading h3,
 .sectionHeading h3 {
   margin: 0;
-  color: var(--ink);
+  color: var(--text-h);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.25px;
@@ -48,7 +48,7 @@
 .chartHeading p,
 .sectionHeading p {
   margin: 4px 0 0;
-  color: var(--muted);
+  color: var(--text);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -58,10 +58,10 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--accent-border);
   border-radius: 11px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--accent-bg);
+  color: var(--accent);
   font-size: 15px;
 }
 
@@ -69,9 +69,9 @@
   display: flex;
   gap: 3px;
   padding: 3px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #f8fafc;
+  background: var(--bg);
 }
 .rangeControl button {
   min-width: 36px;
@@ -79,25 +79,25 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #64748b;
+  color: var(--text);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .rangeControl button:hover {
-  color: #0f172a;
+  color: var(--text-h);
 }
 .rangeControl button.rangeActive {
-  border-color: #e2e8f0;
-  background: #fff;
-  color: #1d4ed8;
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
   box-shadow: 0 1px 3px #0f172a08;
 }
 .rangeControl button:focus-visible,
 .riskRow:focus-visible,
 .clearFilter:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -111,12 +111,12 @@
 .metricLabel {
   display: block;
   margin-bottom: 5px;
-  color: #64748b;
+  color: var(--text);
   font-size: 11px;
   font-weight: 500;
 }
 .scoreSummary strong {
-  color: #0f172a;
+  color: var(--text-h);
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -1.2px;
@@ -124,18 +124,18 @@
   font-variant-numeric: tabular-nums;
 }
 .scoreSummary strong small {
-  color: #94a3b8;
+  color: var(--text);
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0;
 }
 .averageScore {
   padding-left: 28px;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--border);
 }
 .averageScore strong {
   font-size: 23px;
-  color: #475569;
+  color: var(--text);
 }
 .scoreSummary .windowBadge {
   margin-left: auto;
@@ -143,10 +143,10 @@
 .windowBadge {
   width: fit-content;
   padding: 5px 9px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #f8fafc;
-  color: #475569;
+  background: var(--bg);
+  color: var(--text);
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
@@ -163,8 +163,8 @@
   gap: 10px 20px;
   margin-top: 15px;
   padding-top: 16px;
-  border-top: 1px solid #f1f5f9;
-  color: #64748b;
+  border-top: 1px solid var(--code-bg);
+  color: var(--text);
   font-size: 11px;
 }
 .chartFooter span {
@@ -177,8 +177,12 @@
   height: 0;
   border-top: 2px solid;
 }
-.legendBlue {
-  color: #2563eb;
+.legendScore {
+  color: var(--accent);
+}
+.chartFooter .legendThreshold {
+  color: var(--text-h);
+  border-top-style: dashed;
 }
 
 .chartTooltip {
@@ -187,31 +191,31 @@
   gap: 6px;
   max-width: 260px;
   padding: 14px 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: #fff;
-  color: #475569;
+  color: var(--text);
   font-size: 12px;
   box-shadow: 0 6px 24px #0f172a14;
   overflow-wrap: anywhere;
 }
 .tooltipLabel {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-h);
 }
 .chartTooltip strong {
-  color: #2563eb;
+  color: var(--accent);
   font-size: 24px;
   font-variant-numeric: tabular-nums;
 }
 .chartTooltip small {
   font-weight: 400;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text);
 }
 .tooltipDate {
   font-size: 11px;
-  color: #64748b;
+  color: var(--text);
 }
 .chartEmpty {
   height: 100%;
@@ -221,7 +225,7 @@
   justify-content: center;
   gap: 10px;
   border-radius: 10px;
-  background: linear-gradient(#f8fafc80, #fff);
+  background: linear-gradient(var(--bg), #fff);
   text-align: center;
 }
 .chartEmpty > span {
@@ -230,18 +234,18 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #eff6ff;
-  color: #3b82f6;
+  background: var(--accent-bg);
+  color: var(--accent);
   font-size: 18px;
 }
 .chartEmpty strong {
-  color: #334155;
+  color: var(--text);
   font-size: 13px;
 }
 .chartEmpty p {
   max-width: 250px;
   margin: 0;
-  color: #64748b;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -252,7 +256,7 @@
   align-items: center;
 }
 .riskSummary > strong {
-  color: #0f172a;
+  color: var(--text-h);
   font-size: 32px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -1px;
@@ -263,12 +267,12 @@
   gap: 4px;
 }
 .riskSummary span {
-  color: #334155;
+  color: var(--text);
   font-size: 12px;
   font-weight: 500;
 }
 .riskSummary small {
-  color: #64748b;
+  color: var(--text);
   font-size: 11px;
 }
 .riskList {
@@ -282,7 +286,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   background: #fff;
-  color: #334155;
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -291,8 +295,8 @@
     border-color 120ms;
 }
 .riskRow:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #e2e8f0;
+  background: var(--bg);
+  border-color: var(--border);
 }
 .riskRow.riskRowActive {
   background: var(--risk-bg);
@@ -328,13 +332,13 @@
 }
 .riskValues strong {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--text-h);
 }
 .riskValues small {
   min-width: 30px;
   text-align: right;
   font-size: 11px;
-  color: #64748b;
+  color: var(--text);
 }
 .riskTrack {
   display: block;
@@ -342,7 +346,7 @@
   margin-top: 10px;
   overflow: hidden;
   border-radius: 4px;
-  background: #f1f5f9;
+  background: var(--code-bg);
 }
 .riskTrack > span {
   display: block;
@@ -356,7 +360,7 @@
   min-height: 44px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--code-bg);
 }
 .riskFooter > span {
   display: flex;
@@ -366,7 +370,7 @@
   width: 100%;
   font-size: 11px;
   line-height: 1.5;
-  color: #64748b;
+  color: var(--text);
 }
 .clearFilter {
   display: flex;
@@ -377,7 +381,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #1d4ed8;
+  color: var(--accent);
   font: inherit;
   font-size: 12px;
   cursor: pointer;

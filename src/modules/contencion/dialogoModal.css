@@ -1,0 +1,16 @@
+/* El reset de la aplicación elimina el margen automático de los diálogos nativos. */
+dialog[data-modal-contencion] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: none;
+  height: fit-content;
+}
+
+dialog[data-modal-contencion]::backdrop {
+  background: rgba(0, 0, 0, .62);
+}
+
+body:has(dialog[data-modal-contencion][open]) {
+  overflow: hidden;
+}
