@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link } from "react-router";
@@ -9,6 +9,7 @@ import {
   cargarCSVSimuladorAPI,
   detenerSimuladorAPI,
   getEstadoSimuladorAPI,
+  getHistorialSimuladorAPI,
   iniciarSimuladorAPI,
   limpiarSimuladorAPI,
   pausarSimuladorAPI,
@@ -18,13 +19,12 @@ import { CLAVE_BLOQUEOS, getInformeEventoAPI, getUltimoBloqueoUsuarioAPI } from 
 import TablaBloqueos from "../contencion/componentes/tabla_bloqueos/TablaBloqueos";
 import ReporteForense from "../contencion/componentes/reporte_forense/ReporteForense";
 import ControlSimulador from "./componentes/control_simulador/ControlSimulador";
-import KPICardsMonitoreo from "./componentes/kpi_cards_monitoreo/KPICardsMonitoreo";
 import BannerUltimoEvento from "./componentes/banner_ultimo_evento/BannerUltimoEvento";
 import InyeccionCasos from "./componentes/inyeccion_casos/InyeccionCasos";
 import BadgeNivel from "../../components/nivel_riesgo/BadgeNivel";
 import LeyendaNiveles from "../../components/nivel_riesgo/LeyendaNiveles";
 import GraficosDeteccion from "./deteccion_automatica/GraficosDeteccion";
-import VerificacionSesion, { ResultadoEvento } from "./componentes/verificacion_sesion/VerificacionSesion";
+import ResumenSesion, { ResultadoEvento } from "./componentes/resumen_sesion/ResumenSesion";
 import { ETIQUETAS_REALES, RESULTADOS, cumpleResultado, etiquetaTipo } from "./verificacion";
 import styles from "./MotorEventos.module.css";
 import { resolverInformeUsuario } from "./reporteUsuario";
@@ -32,10 +32,37 @@ import { resolverInformeUsuario } from "./reporteUsuario";
 const MAX_FEED = 300;
 // Demo corta y etiquetada (server: preparar_demo_etiquetada.py), solo con eventos del periodo de prueba.
 const ARCHIVO_SIMULACION = "dataset/eventos_simulador_demo.csv";
-const VACIO = { total: 0, criticos: 0, anomalias: 0, suma: 0 };
+const VACIO = { eventos: [], resumen: { total: 0, criticos: 0, anomalias: 0, con_prediccion: 0, puntuados: 0, suma: 0 } };
 const score = (valor) => (valor == null ? "—" : Number(valor).toFixed(4));
 
-export default function MotorEventos() {
+function incorporarEvento({ eventos, resumen }, evento) {
+  const id = evento.evento_registro_id;
+  if (id != null) {
+    const indice = eventos.findIndex((e) => e.evento_registro_id === id);
+    if (indice >= 0) {
+      return { eventos: eventos.map((e, i) => i === indice ? { ...e, ...evento } : e), resumen };
+    }
+    const ultimo = eventos.at(-1)?.evento_registro_id;
+    if (eventos.length === MAX_FEED && ultimo != null && id < ultimo) return { eventos, resumen };
+  }
+
+  const recientes = [evento, ...eventos]
+    .sort((a, b) => (b.evento_registro_id ?? Number.MAX_SAFE_INTEGER) - (a.evento_registro_id ?? Number.MAX_SAFE_INTEGER))
+    .slice(0, MAX_FEED);
+  return {
+    eventos: recientes,
+    resumen: {
+      total: resumen.total + 1,
+      criticos: resumen.criticos + Number(evento.nivel_riesgo === "critico"),
+      anomalias: resumen.anomalias + Number(evento.es_anomalia === true),
+      con_prediccion: resumen.con_prediccion + Number(evento.es_anomalia != null),
+      puntuados: resumen.puntuados + Number(evento.score_final != null),
+      suma: resumen.suma + Number(evento.score_final ?? 0),
+    },
+  };
+}
+
+export default function MotorEventos({ mostrarDetalleEvento = true, mostrarPuntajesModelos = true, mostrarScorePromedio = true, mostrarMetricasVerificacion = true, mostrarAyudaResumen = true, mostrarNumeracionTabla = false }) {
   const estadoModelo = useEstadoEvaluacion();
   const queryClient = useQueryClient();
   const [reporte, setReporte] = useState(null);
@@ -43,29 +70,49 @@ export default function MotorEventos() {
   const consultaReportePendiente = useRef(false);
   const [alertaBloqueo, setAlertaBloqueo] = useState(null);
   const [inyectando, setInyectando] = useState(false);
-  const [eventos, setEventos] = useState([]);
-  const [resumen, setResumen] = useState(VACIO);
+  const [{ eventos, resumen }, setRegistro] = useState(VACIO);
+  const [estadoHistorial, setEstadoHistorial] = useState("cargando");
+  const cargaHistorial = useRef(null);
   const [simulador, setSimulador] = useState({});
   const [conexion, setConexion] = useState("Conectando");
-  const [intervalo, setIntervalo] = useState(5);
+  const [intervalo, setIntervalo] = useState(1);
   const [cargando, setCargando] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
   const [filtros, setFiltros] = useState({ nivel_riesgo: "", busqueda: "", resultado: "" });
   const ultimaAccion = useRef(false);
-  const umbral =
-    eventos[0]?.umbral_anomalia ?? estadoModelo.data?.modelos?.find((m) => m.dominio === "eventos")?.umbral ?? 0.25;
+  const modeloEventos = estadoModelo.data?.modelos?.find((m) => m.dominio === "eventos");
+  const umbral = eventos[0]?.umbral_anomalia ?? modeloEventos?.umbral ?? 0.66;
+
+  const cargarHistorial = useCallback(async () => {
+    cargaHistorial.current?.controlador.abort();
+    const carga = { controlador: new AbortController(), recibidos: [] };
+    cargaHistorial.current = carga;
+    try {
+      const historial = await getHistorialSimuladorAPI(MAX_FEED, carga.controlador.signal);
+      if (cargaHistorial.current !== carga) return;
+      setRegistro(carga.recibidos.reduce(incorporarEvento, historial));
+      setEstadoHistorial("");
+    } catch {
+      if (cargaHistorial.current === carga) setEstadoHistorial("error");
+    } finally {
+      if (cargaHistorial.current === carga) cargaHistorial.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     let vivo = true;
     let socket;
     let reconectar;
+    queueMicrotask(() => {
+      if (vivo) cargarHistorial();
+    });
     getEstadoSimuladorAPI()
       .then((estado) => {
         if (vivo) {
           setSimulador(estado);
-          setIntervalo(estado.intervalo || 5);
+          setIntervalo(estado.intervalo || 1);
         }
       })
       .catch(() => {
@@ -90,6 +137,7 @@ export default function MotorEventos() {
           return;
         }
         if (data.simulador) setSimulador(data.simulador);
+        if (data.tipo === "CONEXION_ESTABLECIDA") cargarHistorial();
         if (data.tipo === "CUENTA_DESBLOQUEADA") {
           queryClient.invalidateQueries({ queryKey: [CLAVE_BLOQUEOS] });
           setAlertaBloqueo((actual) => (actual?.id_user === data.bloqueo?.id_user ? null : actual));
@@ -118,13 +166,8 @@ export default function MotorEventos() {
             );
             queryClient.invalidateQueries({ queryKey: [CLAVE_BLOQUEOS] });
           }
-          setEventos((prev) => [evento, ...prev].slice(0, MAX_FEED));
-          setResumen((prev) => ({
-            total: prev.total + 1,
-            criticos: prev.criticos + Number(evento.nivel_riesgo === "critico"),
-            anomalias: prev.anomalias + Number(Boolean(evento.es_anomalia)),
-            suma: prev.suma + Number(evento.score_final || 0),
-          }));
+          cargaHistorial.current?.recibidos.push(evento);
+          setRegistro((prev) => incorporarEvento(prev, evento));
         }
       };
       socket.onclose = () => {
@@ -138,10 +181,12 @@ export default function MotorEventos() {
     conectar();
     return () => {
       vivo = false;
+      cargaHistorial.current?.controlador.abort();
+      cargaHistorial.current = null;
       clearTimeout(reconectar);
       socket?.close();
     };
-  }, [queryClient]);
+  }, [cargarHistorial, queryClient]);
 
   const ejecutar = async (accion) => {
     if (ultimaAccion.current) return false;
@@ -210,8 +255,9 @@ export default function MotorEventos() {
     )
       return;
     if (await ejecutar(limpiarSimuladorAPI)) {
-      setEventos([]);
-      setResumen(VACIO);
+      setRegistro(VACIO);
+      setEstadoHistorial("cargando");
+      cargarHistorial();
       setSeleccionado(null);
       setFiltros((prev) => ({ ...prev, resultado: "" }));
       setAlertaBloqueo(null);
@@ -230,19 +276,6 @@ export default function MotorEventos() {
         </div>
         <span className={conexion === "Conectado" ? styles.conectado : styles.estado}>{conexion}</span>
       </header>
-      <div className={styles.modelo}>
-        Entrenamiento:{" "}
-        <strong>
-          {estadoModelo.data?.modelos?.find((m) => m.dominio === "eventos")?.dataset_entrenamiento ||
-            "eventos_experimentales_auditados.csv"}
-        </strong>{" "}
-        · Fuente en vivo: <strong>{simulador.archivo_nombre || "eventos_simulador_demo.csv"}</strong>
-        <br />
-        Score combinado = escala(0.40 × rareza Isolation Forest + 0.60 × rareza LSTM Autoencoder). Umbral de anomalía:{" "}
-        {Number(umbral).toFixed(3)}. <strong>Bloqueo automático de la cuenta con score ≥ 75 %</strong>, con reporte
-        forense. Si el CSV trae <code>etiqueta_real</code>, cada evento se compara con su etiqueta revisada; las
-        métricas oficiales se consultan en Entrenamiento.
-      </div>
       <LeyendaNiveles />
       {error && (
         <p role="alert" className={styles.error}>
@@ -286,32 +319,39 @@ export default function MotorEventos() {
           </button>
         </div>
       )}
-      <KPICardsMonitoreo
-        totalEventos={resumen.total}
-        totalCriticos={resumen.criticos}
-        totalAnomalias={resumen.anomalias}
-        scorePromedio={resumen.total ? (resumen.suma / resumen.total).toFixed(4) : "0.0000"}
-        onFilterClick={(tipo) => setFiltros((prev) => ({ ...prev, nivel_riesgo: tipo === "todos" ? "" : tipo }))}
-      />
-      <VerificacionSesion
+      <ResumenSesion
+        resumen={resumen}
         verificacion={simulador.verificacion}
         umbral={umbral}
-        filtro={filtros.resultado}
-        onFiltrar={(resultado) => setFiltros((prev) => ({ ...prev, resultado }))}
+        filtros={filtros}
+        setFiltros={setFiltros}
+        mostrarScorePromedio={mostrarScorePromedio}
+        mostrarMetricas={mostrarMetricasVerificacion}
+        mostrarAyuda={mostrarAyudaResumen}
       />
-      <BannerUltimoEvento evento={seleccionado || eventos[0]} />
-      <TablaBloqueos
-        estado="activos"
-        compacta
-        titulo="Cuentas bloqueadas"
-        descripcion="Bloqueo automático al superar el 75 % de score. Abre el reporte forense o desbloquea con justificación."
-      />
+      {mostrarDetalleEvento && <BannerUltimoEvento evento={seleccionado || eventos[0]} />}
+      {mostrarDetalleEvento && (
+        <TablaBloqueos
+          estado="activos"
+          compacta
+          titulo="Cuentas bloqueadas"
+          descripcion="Bloqueo automático al superar el 75 % de score. Abre el reporte forense o desbloquea con justificación."
+        />
+      )}
       <GraficosDeteccion eventos={eventos} filtros={filtros} setFiltros={setFiltros} umbralAnomalia={umbral} />
+      {!mostrarDetalleEvento && (
+        <TablaBloqueos
+          estado="activos"
+          compacta
+          titulo="Cuentas bloqueadas"
+          descripcion="Bloqueo automático al superar el 75 % de score. Abre el reporte forense o desbloquea con justificación."
+        />
+      )}
       <section className={styles.panel}>
         <div className={styles.header}>
           <div>
             <h2>Registro de eventos</h2>
-            <p>Últimos {MAX_FEED} eventos recibidos. Selecciona uno para inspeccionarlo.</p>
+            <p>Hasta {MAX_FEED} eventos recientes del simulador.{mostrarDetalleEvento && " Selecciona uno para inspeccionarlo."}</p>
           </div>
           <input
             aria-label="Buscar eventos"
@@ -330,17 +370,27 @@ export default function MotorEventos() {
             </button>
           )}
         </div>
+        {estadoHistorial === "cargando" && <p role="status" className={styles.vacio}>Recuperando eventos guardados…</p>}
+        {estadoHistorial === "error" && (
+          <div role="alert" className={styles.error}>
+            No se pudo recuperar el historial. <button type="button" onClick={() => {
+              setEstadoHistorial("cargando");
+              cargarHistorial();
+            }}>Reintentar</button>
+          </div>
+        )}
         <div className={styles.tablaScroll}>
           <table>
             <thead>
               <tr>
+                {mostrarNumeracionTabla && <th scope="col">N.º</th>}
                 <th>Evento</th>
                 <th>Fecha</th>
                 <th>Usuario</th>
                 <th>Acción</th>
-                <th>IF · 40%</th>
-                <th>LSTM · 60%</th>
-                <th>Score combinado</th>
+                {mostrarPuntajesModelos && <th>IF · 40%</th>}
+                {mostrarPuntajesModelos && <th>LSTM · 60%</th>}
+                <th>Score F.</th>
                 <th>Riesgo</th>
                 <th>Predicción</th>
                 {hayEtiquetas && <th>Etiqueta real</th>}
@@ -349,27 +399,33 @@ export default function MotorEventos() {
               </tr>
             </thead>
             <tbody>
-              {visibles.map((e, i) => (
+              {visibles.map((e, i) => {
+                const [fecha, ...hora] = String(e.fecha_evento ?? "—").trim().replace("T", " ").split(/\s+/);
+                return (
                 <tr key={(e.evento_registro_id || e.id_evento) + "-" + i}>
+                  {mostrarNumeracionTabla && <td>{i + 1}</td>}
                   <td>
-                    <button type="button" onClick={() => setSeleccionado(e)}>
-                      #{e.id_evento}
-                    </button>
+                    {mostrarDetalleEvento
+                      ? <button type="button" onClick={() => setSeleccionado(e)}>#{e.id_evento}</button>
+                      : `#${e.id_evento}`}
                   </td>
-                  <td>{e.fecha_evento}</td>
+                  <td>
+                    <span>{fecha || "—"}</span>
+                    {hora.length > 0 && <small className={styles.fechaHora}>{hora.join(" ")}</small>}
+                  </td>
                   <td>
                     {e.cuenta_bloqueada && <FaLock title="Cuenta bloqueada" className={styles.candado} />} {e.name_user}
                   </td>
                   <td>{e.name_tipo_evento}</td>
-                  <td>{score(e.score_if_norm)}</td>
-                  <td>{score(e.score_lstm_norm)}</td>
+                  {mostrarPuntajesModelos && <td>{score(e.score_if_norm)}</td>}
+                  {mostrarPuntajesModelos && <td>{score(e.score_lstm_norm)}</td>}
                   <td>
                     <strong>{score(e.score_final)}</strong>
                   </td>
                   <td>
                     <BadgeNivel nivel={e.nivel_riesgo} />
                   </td>
-                  <td>{e.es_anomalia ? "Anomalía" : "Normal"}</td>
+                  <td>{e.es_anomalia == null ? "Sin registro" : e.es_anomalia ? "Anomalía" : "Normal"}</td>
                   {hayEtiquetas && (
                     <td>
                       {e.verificacion ? ETIQUETAS_REALES[e.verificacion.etiqueta_real] : "—"}
@@ -397,7 +453,7 @@ export default function MotorEventos() {
                       }}
                     >
                       <FaFileShield aria-hidden="true" />{" "}
-                      {usuarioReporteCargando === String(e.id_user) ? "Buscando…" : "Reporte forense"}
+                      {usuarioReporteCargando === String(e.id_user) ? "Buscando…" : "Reporte"}
                     </button>
                     {e.id_user != null && (
                       <Link to={`/auditoria/usuarios/${e.id_user}`} className={styles.enlaceHistorial}
@@ -407,14 +463,15 @@ export default function MotorEventos() {
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
-        {!visibles.length && (
+        {!visibles.length && !estadoHistorial && (
           <p className={styles.vacio}>Sin eventos para mostrar. Inicia la simulación o ajusta los filtros.</p>
         )}
-        {seleccionado && (
+        {mostrarDetalleEvento && seleccionado && (
           <button type="button" onClick={() => setSeleccionado(null)}>
             Volver al último evento
           </button>

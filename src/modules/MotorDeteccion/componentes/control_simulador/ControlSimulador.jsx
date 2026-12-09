@@ -14,7 +14,7 @@ import {
 
 export default function ControlSimulador({
   simuladorEstado = {},
-  intervaloConfig = 5.0,
+  intervaloConfig = 1.0,
   setIntervaloConfig,
   cargandoAccion = false,
   onIniciar,
@@ -221,7 +221,7 @@ export default function ControlSimulador({
           <button
             onClick={onLimpiarFeed}
             className={styles.btnSecondary}
-            title="Limpiar eventos recibidos en memoria del navegador"
+            title="Borrar los eventos y bloqueos del simulador en la base de datos"
           >
             <FaTrash /> Limpiar
           </button>

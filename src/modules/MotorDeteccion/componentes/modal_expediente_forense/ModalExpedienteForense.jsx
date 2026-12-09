@@ -9,6 +9,7 @@ import MotivosDesglose from "../../../entrenamiento/componentes/motivos_desglose
 import StorylineTimeline from "../../../entrenamiento/componentes/storyline_timeline/StorylineTimeline";
 import AccionesContencion from "../../../entrenamiento/componentes/acciones_contencion/AccionesContencion";
 import { useFichaForense, useIncidenteDetalle } from "../../../../api/apiCorrelacion";
+import { useAbrirPdfOriginal, useDocumentosCifrados } from "../../../../api/apiDocumentos";
 import { evaluarEstadoForense, UMBRAL_CRITICO } from "../../telemetria";
 
 const TONO = {
@@ -113,6 +114,7 @@ export default function ModalExpedienteForense({
   const tituloId = useId();
   const dialogoRef = useRef(null);
   const [generandoPdf, setGenerandoPdf] = useState(false);
+  const { abrir: verPdfOriginal, abriendo: abriendoCopia, error: errorCopia } = useAbrirPdfOriginal();
 
   // Manejo de tecla ESC para cerrar modal
   useEffect(() => {
@@ -143,6 +145,14 @@ export default function ModalExpedienteForense({
     isLoading: cargandoFicha,
     isError: errorFicha,
   } = useFichaForense(idNumerico(incidente?.id_documento), idNumerico(incidente?.id_user));
+  // Copia cifrada que el servidor guardó cuando un evento crítico tocó este documento
+  const { data: cifrados, isLoading: cargandoCopias } = useDocumentosCifrados(
+    idNumerico(incidente?.id_user),
+    idNumerico(incidente?.id_documento),
+  );
+  const copiaCifrada = cifrados?.copias?.[0] ?? null;
+  const puedeVerCopia = Boolean(cifrados?.puede_descifrar);
+
   const fichaDoc = ficha?.documento;
   const fichaUsr = ficha?.usuario;
   const actividad = fichaUsr?.actividad_documento;
@@ -472,6 +482,36 @@ export default function ModalExpedienteForense({
                     </>
                   ) : (
                     <Marca tono="neutral">Interior</Marca>
+                  )}
+                </Dato>
+                <Dato etiqueta="Copia cifrada">
+                  {cargandoCopias ? (
+                    <span className={styles.nota}>Consultando…</span>
+                  ) : !copiaCifrada ? (
+                    <span className={styles.nota}>Sin copia: se crea al detectar un evento crítico</span>
+                  ) : (
+                    <>
+                      <Marca tono="ok">AES-256-GCM</Marca>
+                      <button
+                        type="button"
+                        className={styles.btnCopia}
+                        onClick={() => verPdfOriginal(copiaCifrada)}
+                        disabled={abriendoCopia || !puedeVerCopia}
+                        title={
+                          puedeVerCopia
+                            ? "Descifra la copia en el servidor y la abre; el acceso queda registrado"
+                            : "Solo un administrador puede ver el documento original"
+                        }
+                      >
+                        <FaFilePdf aria-hidden="true" />
+                        {abriendoCopia ? "Descifrando…" : "Ver PDF original"}
+                      </button>
+                      {errorCopia && (
+                        <span className={styles.errorCopia} role="alert">
+                          {errorCopia}
+                        </span>
+                      )}
+                    </>
                   )}
                 </Dato>
               </dl>

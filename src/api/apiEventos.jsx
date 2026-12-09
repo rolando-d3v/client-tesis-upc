@@ -54,22 +54,6 @@ export const getD2UsuarioDetalle = async (userId) => {
   return response.data;
 };
 
-// Dashboard 3
-export const getD3Heatmap = async () => {
-  const response = await api.get("/eventos/dashboard3/heatmap");
-  return response.data;
-};
-
-export const getD3HistogramaHoras = async () => {
-  const response = await api.get("/eventos/dashboard3/histograma-horas");
-  return response.data;
-};
-
-export const getD3FueraHorario = async () => {
-  const response = await api.get("/eventos/dashboard3/fuera-horario");
-  return response.data;
-};
-
 // Dashboard 4
 export const getD4Clasificacion = async () => {
   const response = await api.get("/eventos/dashboard4/clasificacion");
@@ -79,12 +63,6 @@ export const getD4Clasificacion = async () => {
 // Dashboard 5
 export const getD5Deteccion = async () => {
   const response = await api.get("/eventos/dashboard5/deteccion");
-  return response.data;
-};
-
-// Módulo 6
-export const getM6Perfiles = async () => {
-  const response = await api.get("/eventos/modulo6/perfiles");
   return response.data;
 };
 
@@ -155,31 +133,6 @@ export const useD2UsuarioDetalle = (userId) => {
   });
 };
 
-// Dashboard 3
-export const useD3Heatmap = () => {
-  return useQuery({
-    queryKey: ["eventos_d3_heatmap"],
-    queryFn: getD3Heatmap,
-    staleTime: 1000 * 30,
-  });
-};
-
-export const useD3HistogramaHoras = () => {
-  return useQuery({
-    queryKey: ["eventos_d3_histograma"],
-    queryFn: getD3HistogramaHoras,
-    staleTime: 1000 * 30,
-  });
-};
-
-export const useD3FueraHorario = () => {
-  return useQuery({
-    queryKey: ["eventos_d3_fuera_horario"],
-    queryFn: getD3FueraHorario,
-    staleTime: 1000 * 30,
-  });
-};
-
 // Dashboard 4
 export const useD4Clasificacion = () => {
   return useQuery({
@@ -198,20 +151,11 @@ export const useD5Deteccion = () => {
   });
 };
 
-// Módulo 6
-export const useM6Perfiles = () => {
-  return useQuery({
-    queryKey: ["eventos_m6_perfiles"],
-    queryFn: getM6Perfiles,
-    staleTime: 1000 * 30,
-  });
-};
-
 // ============================================================
 // SIMULADOR & FASE ONLINE (STREAMING EN TIEMPO REAL)
 // ============================================================
 
-export const iniciarSimuladorAPI = async (config = { intervalo: 5.0 }) => {
+export const iniciarSimuladorAPI = async (config = { intervalo: 1.0 }) => {
   const response = await api.post("/eventos/simulador/iniciar", config);
   return response.data;
 };
@@ -236,6 +180,11 @@ export const getEstadoSimuladorAPI = async () => {
   return response.data;
 };
 
+export const getHistorialSimuladorAPI = async (limite, signal) => {
+  const response = await api.get("/eventos/simulador/historial", { params: { limite }, signal });
+  return response.data;
+};
+
 export const ingestarEventoAPI = async (evento) => {
   const response = await api.post("/eventos/ingestar-evento", evento);
   return response.data;
@@ -243,7 +192,7 @@ export const ingestarEventoAPI = async (evento) => {
 
 export const cargarCSVSimuladorAPI = async (param) => {
   let file = null;
-  let intervalo = 5.0;
+  let intervalo = 1.0;
   let autoIniciar = true;
 
   if (param instanceof File || (param && param.name && param.size !== undefined)) {

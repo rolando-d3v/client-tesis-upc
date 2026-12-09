@@ -1,17 +1,83 @@
-.panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; color: var(--text-h); min-width: 0; }
-.panel h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
-.panel h2 svg { color: var(--accent); }
-.panel header p { margin: 8px 0 16px; font-size: 13px; color: var(--text); line-height: 1.6; }
-.niveles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-.nivel { border: 1px solid var(--border); border-left-width: 5px; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-.alto { border-left-color: var(--riesgo-alto); background: var(--riesgo-alto-fondo); }
-.critico { border-left-color: var(--riesgo-critico); background: var(--riesgo-critico-fondo); }
-.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer; }
-.alto .boton { background: var(--riesgo-alto); }
-.critico .boton { background: var(--riesgo-critico); }
-.boton:disabled { opacity: .5; cursor: not-allowed; }
-.nivel small { color: var(--text); }
-.nivel ol { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text); display: flex; flex-direction: column; gap: 3px; }
-.nivel .siguiente { font-weight: 700; color: var(--text-h); }
-.estado { margin: 12px 0 0; font-size: 13px; color: var(--accent); }
-@media (max-width: 600px) { .panel { padding: 16px; } }
+.panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text-h);
+  background: #fff;
+}
+
+.encabezado h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+.encabezado p { margin: 4px 0 0; color: var(--text); font-size: 13px; line-height: 1.5; }
+
+.niveles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.nivel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.contexto { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
+.contexto h3 { display: flex; margin: 0; line-height: 1.4; }
+.contexto p { margin: 0; color: var(--text); font-size: 12px; line-height: 1.4; }
+.filaCaso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.proximo { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.proximo span { color: var(--text); font-size: 12px; line-height: 1.4; }
+.proximo strong { font-size: 15px; line-height: 1.4; }
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-h);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.boton svg { flex-shrink: 0; color: var(--accent); font-size: 11px; }
+.boton:not(:disabled):hover { border-color: var(--accent-border); background: var(--accent-bg); }
+.boton:disabled { opacity: .55; cursor: not-allowed; }
+.boton:focus-visible, .catalogo summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.catalogo { border-top: 1px solid var(--border); }
+.catalogo summary {
+  width: fit-content;
+  padding: 5px 4px 3px 0;
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.catalogo summary:hover { color: var(--text-h); }
+.catalogo ol { display: grid; gap: 4px; margin: 5px 0 3px; padding-inline-start: 20px; }
+.catalogo li { color: var(--text); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.catalogo li[aria-current="true"] { color: var(--text-h); font-weight: 700; }
+.estado { margin: 0; color: var(--text); font-size: 13px; line-height: 1.45; }
+
+@media (max-width: 600px) {
+  .panel { padding: 14px; }
+  .nivel { padding-inline: 11px; }
+  .boton { min-height: 44px; }
+  .catalogo summary { padding-block: 8px; }
+}

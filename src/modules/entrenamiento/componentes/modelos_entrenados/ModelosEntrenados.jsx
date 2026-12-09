@@ -1,20 +1,45 @@
 import { FaDiagramProject, FaTree, FaWaveSquare } from "react-icons/fa6";
-import LeyendaNiveles from "../../../../components/nivel_riesgo/LeyendaNiveles";
 import styles from "./modelosEntrenados.module.css";
+
+const entero = (valor) => Number(valor ?? 0).toLocaleString("es-PE");
+const formatoMesCorto = new Intl.DateTimeFormat("es-PE", { month: "short" });
+
+function fecha(valor) {
+  const texto = String(valor).trim().replace(" ", "T");
+  const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(texto);
+  const fechaLocal = new Date(soloFecha ? `${texto}T00:00:00` : texto);
+  if (Number.isNaN(fechaLocal.getTime())) return "—";
+
+  const mes = formatoMesCorto.format(fechaLocal).replace(/\.$/, "");
+  const mesCapitalizado = mes[0].toUpperCase() + mes.slice(1);
+  return `${fechaLocal.getDate()}/${mesCapitalizado}/${fechaLocal.getFullYear()}`;
+}
 
 export default function ModelosEntrenados({ modelo }) {
   const e = modelo?.entrenamiento;
   if (!e) return null;
   const pesos = modelo.pesos_modelos;
+  const composicion = modelo.composicion_entrenamiento;
+  const excluidos = e.excluidos_politica ?? modelo.manifiesto_dataset?.train_excluidas_politica;
   return (
     <section className={styles.panel} aria-labelledby="modelos-titulo">
       <h2 id="modelos-titulo">Modelos entrenados sobre {modelo.dataset_entrenamiento}</h2>
       <p className={styles.sub}>
-        {e.registros?.toLocaleString("es-PE")} eventos hasta el {new Date(e.fecha_max).toLocaleString("es-PE")}
-        {modelo.manifiesto_dataset?.train_excluidas_politica != null &&
-          ` (${modelo.manifiesto_dataset.train_excluidas_politica.toLocaleString("es-PE")} excluidos por política institucional)`}
+        {e.registros?.toLocaleString("es-PE")} eventos de ajuste hasta el {new Date(e.fecha_max).toLocaleString("es-PE")}
+        {composicion?.filas != null && excluidos != null
+          ? ` (${entero(composicion.filas)} del dataset − ${entero(excluidos)} excluidos por política institucional)`
+          : excluidos != null && ` (${entero(excluidos)} excluidos por política institucional)`}
         {" "}· el periodo de {modelo.dataset_prueba} queda fuera del entrenamiento para que la evaluación sea independiente.
       </p>
+      {composicion && (
+        <div className={styles.composicion} aria-label="Composición del dataset de entrenamiento">
+          <strong>
+            {entero(composicion.filas)} eventos normales
+            {composicion.periodo && ` · del ${fecha(composicion.periodo.inicio)} al ${fecha(composicion.periodo.fin)}`}
+            {composicion.usuarios != null && ` · ${entero(composicion.usuarios)} usuarios`}
+          </strong>
+        </div>
+      )}
       <div className={styles.tarjetas}>
         <article className={styles.tarjeta}>
           <h3><FaTree /> Isolation Forest <span>peso {pesos.isolation_forest * 100} %</span></h3>
@@ -52,7 +77,7 @@ export default function ModelosEntrenados({ modelo }) {
           <p>
             Combina la rareza de ambos modelos frente al entrenamiento
             {modelo.modo_operacion === "recall" && e.capa_puntual?.variables?.length
-              ? ` más la capa puntual depurada (${e.capa_puntual.variables.length} variables, peso ${Number(e.capa_puntual.peso ?? 1).toFixed(1)}) para alertas SOC.`
+              ? ` más la capa puntual depurada (${e.capa_puntual.variables.length} variables, peso base ${Number(e.capa_puntual.peso ?? 1).toFixed(2)}${e.capa_puntual.pesos?.rareza_dia ? `, rareza_dia ${Number(e.capa_puntual.pesos.rareza_dia).toFixed(2)}` : ""}) para alertas SOC.`
               : ". Niveles: medio = top 10 %, alto = top 1 %, crítico = top 0,1 %."}
           </p>
           <dl>
@@ -61,8 +86,6 @@ export default function ModelosEntrenados({ modelo }) {
           </dl>
         </article>
       </div>
-      <h3 className={styles.subtitulo}>Niveles de riesgo del score combinado</h3>
-      <LeyendaNiveles />
     </section>
   );
 }

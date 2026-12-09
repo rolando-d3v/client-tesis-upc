@@ -455,6 +455,51 @@
   color: var(--ink-3);
 }
 
+/* Copia cifrada del documento: abre el PDF original (descifrado en el servidor) */
+.btnCopia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 28px;
+  padding: 0 0.65rem;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.btnCopia:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: #cbd5e1;
+}
+
+.btnCopia:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btnCopia:focus-visible {
+  outline: 2px solid var(--accent, #7c3aed);
+  outline-offset: 2px;
+}
+
+.errorCopia {
+  flex-basis: 100%;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: #b42318;
+}
+
 /* Subsecciones de la ficha ampliada (documento / usuario) */
 .subtitulo {
   margin: 0;

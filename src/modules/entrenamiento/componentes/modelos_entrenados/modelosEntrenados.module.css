@@ -1,6 +1,8 @@
 .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; color: #0f172a; min-width: 0; }
 .panel h2 { margin: 0; font-size: 18px; }
 .sub { margin: 8px 0 18px; font-size: 13px; color: #64748b; line-height: 1.6; }
+.composicion { margin: -6px 0 18px; padding: 12px 14px; border: 1px solid #ddd6fe; border-radius: 12px; background: #faf5ff; font-size: 13px; }
+.composicion strong { color: #4c1d95; }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .tarjeta { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #f8fafc; }
 .tarjeta h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; flex-wrap: wrap; }
@@ -11,4 +13,3 @@
 .tarjeta dt { font-size: 11px; color: #64748b; text-transform: uppercase; }
 .tarjeta dd { margin: 0; font-weight: 700; }
 @media (max-width: 600px) { .panel { padding: 16px; } }
-.subtitulo { margin: 18px 0 8px; font-size: 14px; }

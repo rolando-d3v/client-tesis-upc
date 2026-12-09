@@ -43,7 +43,10 @@ export const router = createBrowserRouter([
           { path: "/eventos/usuarios", element: <Dashboard2Usuarios /> },
           { path: "/eventos/clasificacion", element: <Dashboard4Clasificacion /> },
           { path: "/entrenamiento", element: <EntrenamientoPage /> },
-          { path: "/eventos/motor-deteccion", element: <MotorEventos /> },
+          {
+            path: "/eventos/motor-deteccion",
+            element: <MotorEventos mostrarDetalleEvento={false} mostrarPuntajesModelos={false} mostrarScorePromedio={false} mostrarMetricasVerificacion={false} mostrarAyudaResumen={false} mostrarNumeracionTabla />,
+          },
           { path: "/eventos/monitoreo-vivo", element: <MotorEventos /> },
           { path: "/eventos/cuentas-bloqueadas", element: <CuentasBloqueadasPage /> },
           { path: "/auditoria/usuarios", element: <AuditoriaUsuariosPage /> },

@@ -28,22 +28,11 @@ export default function CargaCSVEventos() {
         if (resultado?.dashboard2) {
           queryClient.setQueryData(["eventos_d2_usuarios"], resultado.dashboard2);
         }
-        if (resultado?.dashboard3) {
-          queryClient.setQueryData(["eventos_d3_heatmap"], resultado.dashboard3.heatmap);
-          queryClient.setQueryData(["eventos_d3_histograma"], resultado.dashboard3.histograma_horas);
-          queryClient.setQueryData(["eventos_d3_fuera_horario"], {
-            kpi: resultado.dashboard3.kpi_fuera_horario,
-            tabla: resultado.dashboard3.tabla_fuera_horario,
-          });
-        }
         if (resultado?.dashboard4) {
           queryClient.setQueryData(["eventos_d4_clasificacion"], resultado.dashboard4);
         }
         if (resultado?.dashboard5) {
           queryClient.setQueryData(["eventos_d5_deteccion"], resultado.dashboard5);
-        }
-        if (resultado?.modulo6) {
-          queryClient.setQueryData(["eventos_m6_perfiles"], resultado.modulo6);
         }
 
         const resumen = resultado?.dashboard1?.resumen;

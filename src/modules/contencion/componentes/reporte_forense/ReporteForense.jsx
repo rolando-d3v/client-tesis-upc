@@ -2,14 +2,25 @@ import { useId, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Link } from "react-router";
-import { FaArrowRight, FaDownload, FaFileShield, FaLockOpen, FaTriangleExclamation, FaXmark } from "react-icons/fa6";
+import { FaArrowRight, FaDownload, FaFilePdf, FaFileShield, FaLockOpen, FaTriangleExclamation, FaXmark } from "react-icons/fa6";
 import { useReporteBloqueo } from "../../../../api/apiContencion";
+import { useAbrirPdfOriginal, useCopiaCifradaEvento } from "../../../../api/apiDocumentos";
 import { exportarElementoPDF } from "../../../../tools/exportarPDF";
 import { fechaHora } from "../../formato";
 import { useDialogoModal } from "../../useDialogoModal";
 import ModalDesbloqueo from "../modal_desbloqueo/ModalDesbloqueo";
 import { ContenidoForense, DocumentoForense, EstadoForense } from "./ContenidoReporteForense";
 import styles from "./reporteForense.module.css";
+
+const SECCIONES = [
+  ["resumen", "Resumen"],
+  ["motivos", "Motivos", "Señales"],
+  ["acciones", "Contención", "Recomendaciones"],
+  ["identificacion", "Identificación"],
+  ["actividad", "Actividad de 24 h"],
+  ["modelos", "Modelos y radar"],
+  ["custodia", "Cadena de custodia", "Huella del informe"],
+];
 
 export default function ReporteForense({
   idBloqueo, informeConsulta, onClose, enlaceHistorial = true, disparador, focoAlternativo, idEventoSeleccionado,
@@ -19,11 +30,24 @@ export default function ReporteForense({
   const reporte = data?.reporte;
   const esConsulta = Boolean(informeConsulta) || reporte?.metadata?.tipo_reporte === "consulta";
   const codigo = data?.codigo ?? reporte?.metadata?.codigo;
+  const clasificacion = reporte?.metadata?.clasificacion_reporte;
   const idUsuario = reporte?.usuario?.id_user ?? data?.id_user;
   const activo = !esConsulta && data?.activo === true;
   const idEventoDetonante = reporte?.evento_detonante?.id_evento;
   const bloqueoPrevio = !esConsulta && idEventoSeleccionado != null && idEventoDetonante != null
     && String(idEventoSeleccionado) !== String(idEventoDetonante);
+
+  // Copia cifrada (AES-256-GCM) del documento del evento que originó este informe
+  const idRegistroEvento = reporte?.evento_detonante?.evento_registro_id ?? null;
+  const { data: cifrados, isLoading: cargandoCopia } = useCopiaCifradaEvento(idRegistroEvento);
+  const copiaCifrada = cifrados?.copias?.[0] ?? null;
+  const puedeVerCopia = Boolean(cifrados?.puede_descifrar);
+  const { abrir: abrirOriginal, abriendo: abriendoOriginal, error: errorOriginal } = useAbrirPdfOriginal();
+  const tituloOriginal = !reporte ? undefined
+    : cargandoCopia ? "Consultando la copia cifrada…"
+    : !copiaCifrada ? "Sin copia cifrada: el servidor la crea solo cuando el evento es crítico"
+    : !puedeVerCopia ? "Solo un administrador puede ver el documento original"
+    : "Descifra la copia en el servidor y la abre; el acceso queda registrado";
 
   const id = useId();
   const dialogoRef = useRef(null);
@@ -66,6 +90,13 @@ export default function ReporteForense({
     if (confirmado) requestAnimationFrame(() => tituloRef.current?.focus({ preventScroll: true }));
   };
 
+  const irASeccion = (event, destino) => {
+    event.preventDefault();
+    const titulo = document.getElementById(destino);
+    titulo?.focus({ preventScroll: true });
+    titulo?.scrollIntoView({ block: "start" });
+  };
+
   return createPortal(
     <>
       <dialog
@@ -87,16 +118,25 @@ export default function ReporteForense({
               <div className={styles.identidad}>
                 <span className={styles.iconoReporte} aria-hidden="true"><FaFileShield /></span>
                 <div className={styles.tituloReporte}>
-                  {reporte?.metadata?.clasificacion_reporte && (
-                    <p className={styles.clasificacion}>{reporte.metadata.clasificacion_reporte}</p>
-                  )}
                   <h2 id={id + "-titulo"} ref={tituloRef} tabIndex={-1}>
                     {esConsulta ? "Consulta de actividad" : "Reporte forense"}
-                    {codigo && <span className={styles.codigo}>{codigo}</span>}
                   </h2>
+                  {(codigo || clasificacion) && (
+                    <div className={styles.metadatosCabecera}>
+                      {codigo && <span className={styles.codigo}>{codigo}</span>}
+                      {clasificacion && <span className={styles.clasificacion}>{clasificacion}</span>}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className={styles.acciones}>
+                <button type="button" className={styles.botonPDF} onClick={() => abrirOriginal(copiaCifrada)}
+                  disabled={!copiaCifrada || !puedeVerCopia || abriendoOriginal} title={tituloOriginal}
+                  aria-label={abriendoOriginal ? "Descifrando el documento original" : "Ver PDF original"} aria-busy={abriendoOriginal}>
+                  <FaFilePdf aria-hidden="true" />
+                  <span className={styles.textoPDF}>{abriendoOriginal ? "Descifrando…" : "Ver PDF original"}</span>
+                  <span className={styles.textoPDFCorto} aria-hidden="true">{abriendoOriginal ? "…" : "Orig."}</span>
+                </button>
                 <button type="button" className={styles.botonPDF} onClick={descargar} disabled={!reporte || generando}
                   aria-label={generando ? "Generando PDF" : "Descargar PDF"} aria-busy={generando}>
                   <FaDownload aria-hidden="true" />
@@ -126,8 +166,26 @@ export default function ReporteForense({
                 <FaTriangleExclamation aria-hidden="true" /> El contenido del reporte difiere de la huella registrada.
               </p>
             )}
+            {errorOriginal && <p className={styles.alerta} role="alert">{errorOriginal}</p>}
             {errorPDF && <p className={styles.alerta} role="alert">No se pudo generar el PDF. Vuelve a descargarlo para reintentar.</p>}
           </header>
+
+          {reporte && (
+            <nav className={styles.navegacion} aria-label="Secciones del reporte">
+              <ul>
+                {SECCIONES.map(([clave, bloqueo, consulta = bloqueo]) => {
+                  const destino = `${id}-${clave}`;
+                  return (
+                    <li key={clave}>
+                      <a href={`#${destino}`} onClick={(event) => irASeccion(event, destino)}>
+                        {esConsulta ? consulta : bloqueo}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
 
           <div className={styles.cuerpo} role="region" aria-label="Contenido del reporte" tabIndex={0}>
             {isLoading && <p className={styles.mensaje} role="status">Cargando reporte…</p>}
@@ -139,7 +197,7 @@ export default function ReporteForense({
             )}
             {reporte && (
               <article className={styles.panel}>
-                <ContenidoForense data={data} esConsulta={esConsulta} />
+                <ContenidoForense data={data} esConsulta={esConsulta} prefijoSecciones={id} />
               </article>
             )}
           </div>

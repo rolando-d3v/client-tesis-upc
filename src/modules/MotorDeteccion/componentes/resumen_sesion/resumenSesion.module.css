@@ -1,0 +1,83 @@
+.panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; min-width: 0; color: var(--text-h); display: flex; flex-direction: column; gap: 18px; }
+
+/* Cabecera: título corto + umbral a la derecha; la explicación larga vive en «¿Cómo se lee?». */
+.cabecera { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.titulos { flex: 1 1 320px; min-width: 0; }
+.titulos h2 { font-size: 18px; margin: 0; }
+.titulos p { font-size: 13px; color: var(--text); margin: 4px 0 0; line-height: 1.5; }
+.icono { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-bg); color: var(--accent); flex-shrink: 0; }
+.umbral { font-size: 12px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.umbral strong { color: var(--text-h); margin-left: 4px; }
+
+/* Veredicto: la respuesta a «¿acertó el modelo?», en una frase. */
+.veredicto { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid; font-size: 14px; line-height: 1.5; }
+.veredicto svg { flex-shrink: 0; margin-top: 3px; }
+.veredictoOk { background: var(--riesgo-bajo-fondo); border-color: var(--riesgo-bajo-borde); color: var(--riesgo-bajo-texto); }
+.veredictoAviso { background: var(--riesgo-medio-fondo); border-color: var(--riesgo-medio-borde); color: var(--riesgo-medio-texto); }
+.veredictoNeutro { background: var(--bg); border-color: var(--border); color: var(--text); }
+
+/* Cuerpo: izquierda lo que procesó el modelo, derecha la comparación con la etiqueta real. */
+.cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; }
+.bloque { display: flex; flex-direction: column; gap: 10px; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.bloque h3 { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+
+.indicadores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.soloModelo { grid-template-columns: minmax(0, 1fr); }
+.soloModelo .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.indicador { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font: inherit; color: inherit; transition: border-color .15s, background .15s; }
+.indicador > strong { font-size: 24px; line-height: 1; min-width: 2.5ch; color: var(--text-h); }
+.indicadorTexto { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; min-width: 0; }
+.indicadorTexto small { font-size: 12px; font-weight: 400; color: var(--text); line-height: 1.4; }
+.sangria { margin-left: 22px; width: calc(100% - 22px); position: relative; }
+.sangria::before { content: ""; position: absolute; left: -14px; top: -6px; width: 10px; height: 50%; border-left: 2px solid var(--border); border-bottom: 2px solid var(--border); border-bottom-left-radius: 6px; }
+.soloModelo .sangria { margin-left: 0; width: 100%; }
+.soloModelo .sangria::before { display: none; }
+.chevron { color: var(--text); opacity: .5; flex-shrink: 0; transition: opacity .15s, transform .15s; }
+
+.indicador:hover, .celda:hover { border-color: var(--accent-border); }
+.indicador:hover .chevron { opacity: 1; transform: translateX(2px); }
+.indicador:focus-visible, .celda:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.activo { background: var(--accent-bg); border-color: var(--accent-border); box-shadow: inset 0 0 0 1px var(--accent-border); }
+
+.secundario { margin: 2px 0 0; font-size: 12px; color: var(--text); }
+
+/* Matriz 2×2 con ejes: filas = etiqueta real, columnas = decisión del modelo. */
+.matriz { border-collapse: separate; border-spacing: 6px; margin: -6px; width: calc(100% + 12px); table-layout: fixed; }
+.matriz th { font-size: 12px; font-weight: 600; color: var(--text); text-align: left; padding: 0 2px; }
+.matriz thead td { width: 28%; }
+.matriz td { padding: 0; }
+.celda { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; cursor: pointer; background: #fff; border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; padding: 10px 12px; font: inherit; transition: border-color .15s, background .15s; }
+.celda strong { font-size: 24px; line-height: 1; color: var(--text-h); }
+.celda .resultado { font-size: 13px; }
+.celda.correcto, .celda.omitido, .celda.falsoPositivo { color: inherit; }
+.celda.activo { background: var(--accent-bg); }
+
+.resultado { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.correcto { color: var(--riesgo-bajo-texto); border-left-color: var(--riesgo-bajo); }
+.falsoPositivo { color: var(--riesgo-critico-texto); border-left-color: var(--riesgo-critico); }
+.omitido { color: var(--riesgo-medio-texto); border-left-color: var(--riesgo-medio); }
+.sinEtiqueta { color: var(--text); }
+
+.metricas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.metricas > div { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.metricas dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.metricas dd { margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.metricas dd strong { font-size: 22px; color: var(--text-h); }
+.metricas dd span { font-size: 12px; color: var(--text); line-height: 1.4; }
+
+.filtros { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text); }
+.chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid var(--accent-border); background: var(--accent-bg); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; }
+
+.ayuda { border-top: 1px solid var(--border); padding-top: 12px; font-size: 12px; color: var(--text); }
+.ayuda summary { cursor: pointer; font-weight: 600; color: var(--accent); width: fit-content; }
+.ayuda p { margin: 8px 0 0; line-height: 1.6; }
+
+.oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 900px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .panel { padding: 16px; }
+  .metricas { grid-template-columns: minmax(0, 1fr); }
+  .umbral { white-space: normal; }
+}

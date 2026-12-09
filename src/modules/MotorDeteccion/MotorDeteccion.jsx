@@ -218,14 +218,14 @@ export default function MotorDeteccion() {
   const [simuladorEstado, setSimuladorEstado] = useState({
     activo: false,
     pausado: false,
-    intervalo: 5.0,
+    intervalo: 1.0,
     eventos_emitidos: 0,
     anomalias_detectadas: 0,
     criticos_detectados: 0,
     archivo: "dataset/dt_eventos_5000.csv",
   });
 
-  const [intervaloConfig, setIntervaloConfig] = useState(5.0);
+  const [intervaloConfig, setIntervaloConfig] = useState(1.0);
   const [filtros, setFiltros] = useState({
     nivel_riesgo: "",
     clasificacion: "",

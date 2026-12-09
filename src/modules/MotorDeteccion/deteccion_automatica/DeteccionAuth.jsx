@@ -12,7 +12,7 @@ export default function DeteccionAuth({
   simuladorEstado = {
     activo: false,
     pausado: false,
-    intervalo: 5.0,
+    intervalo: 1.0,
     eventos_emitidos: 0,
     anomalias_detectadas: 0,
     criticos_detectados: 0,
@@ -42,7 +42,7 @@ export default function DeteccionAuth({
   setAutoScroll,
 }) {
   // Manejo de estado interno de reserva por si no se proveen desde el padre
-  const [internalIntervalo, setInternalIntervalo] = useState(5.0);
+  const [internalIntervalo, setInternalIntervalo] = useState(1.0);
   const [internalAutoScroll, setInternalAutoScroll] = useState(true);
   const [internalFiltros, setInternalFiltros] = useState({
     nivel_riesgo: "",

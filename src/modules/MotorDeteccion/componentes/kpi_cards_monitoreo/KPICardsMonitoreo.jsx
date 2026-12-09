@@ -9,16 +9,19 @@ import {
 } from "react-icons/fa6";
 
 export default function KPICardsMonitoreo({
+  conHistorial = false,
   totalEventos = 0,
   totalCriticos = 0,
   totalAnomalias = 0,
+  totalConPrediccion = totalEventos,
   scorePromedio = "0.000",
+  mostrarScorePromedio = true,
   onFilterClick,
 }) {
   const porcentajeCriticos =
     totalEventos > 0 ? ((totalCriticos / totalEventos) * 100).toFixed(1) : "0.0";
   const porcentajeAnomalias =
-    totalEventos > 0 ? ((totalAnomalias / totalEventos) * 100).toFixed(1) : "0.0";
+    totalConPrediccion > 0 ? ((totalAnomalias / totalConPrediccion) * 100).toFixed(1) : "0.0";
 
   return (
     <div className={styles.grid}>
@@ -33,9 +36,9 @@ export default function KPICardsMonitoreo({
           <FaShieldHalved />
         </div>
         <div className={styles.info}>
-          <span className={styles.label}>Eventos en Sesión</span>
+          <span className={styles.label}>{conHistorial ? "Eventos del simulador" : "Eventos en Sesión"}</span>
           <span className={styles.value}>{totalEventos.toLocaleString()}</span>
-          <span className={styles.subtext}>Flujo continuo en tiempo real</span>
+          <span className={styles.subtext}>{conHistorial ? "Incluye el historial recuperado" : "Flujo continuo en tiempo real"}</span>
         </div>
       </div>
 
@@ -76,24 +79,26 @@ export default function KPICardsMonitoreo({
             {totalAnomalias.toLocaleString()}
           </span>
           <span className={styles.subtext}>
-            {porcentajeAnomalias}% según el ensemble IF + LSTM
+            {conHistorial && !totalConPrediccion ? "Sin predicciones registradas"
+              : `${porcentajeAnomalias}% ${conHistorial ? "de eventos con predicción registrada" : "según el ensemble IF + LSTM"}`}
           </span>
         </div>
       </div>
 
-      {/* 4. Score Promedio Híbrido */}
-      <div className={styles.card}>
-        <div className={`${styles.iconWrapper} ${styles.iconStream}`}>
-          <FaWaveSquare />
+      {mostrarScorePromedio && (
+        <div className={styles.card}>
+          <div className={`${styles.iconWrapper} ${styles.iconStream}`}>
+            <FaWaveSquare />
+          </div>
+          <div className={styles.info}>
+            <span className={styles.label}>Score Combinado Promedio</span>
+            <span className={styles.value} style={{ color: infoNivel(nivelDeScore(scorePromedio)).color }}>
+              {scorePromedio}
+            </span>
+            <span className={styles.subtext}>Isolation Forest 40% + LSTM 60%</span>
+          </div>
         </div>
-        <div className={styles.info}>
-          <span className={styles.label}>Score Combinado Promedio</span>
-          <span className={styles.value} style={{ color: infoNivel(nivelDeScore(scorePromedio)).color }}>
-            {scorePromedio}
-          </span>
-          <span className={styles.subtext}>Isolation Forest 40% + LSTM 60%</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
