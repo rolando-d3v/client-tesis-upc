@@ -15,10 +15,10 @@ import styles from "./reporteForense.module.css";
 const SECCIONES = [
   ["resumen", "Resumen"],
   ["motivos", "Motivos", "Señales"],
-  ["acciones", "Contención", "Recomendaciones"],
+  ["modelos", "Modelos"],
   ["identificacion", "Identificación"],
   ["actividad", "Actividad de 24 h"],
-  ["modelos", "Modelos y radar"],
+  ["radar", "Radar"],
   ["custodia", "Cadena de custodia", "Huella del informe"],
 ];
 

@@ -7,7 +7,6 @@ import {
   useUltimaEvaluacion,
 } from "../../../../api/apiEvaluacion";
 import CurvasROC from "./CurvasROC";
-import DesgloseAnomalias from "./DesgloseAnomalias";
 import styles from "./EvaluacionModelo.module.css";
 
 const INDICADORES = [
@@ -264,12 +263,6 @@ export default function EvaluacionModelo({ ocupado = false }) {
         </p>
       )}
       {consulta.isPending && <p role="status">Cargando última evaluación…</p>}
-      {resultado && (
-        <section className={styles.metricasEvento} aria-labelledby="metricas-evento-titulo">
-          <h3 id="metricas-evento-titulo">Métricas por evento</h3>
-          <DesgloseAnomalias resultado={resultado} />
-        </section>
-      )}
       {resultado && (
         <>
           {resultado.particion && resultado.punto_operativo?.fpr > resultado.particion.fpr_maximo_validacion && (

@@ -12,10 +12,6 @@ const ACCIONES = {
   ELIMINAR: "Eliminación",
   GUARDAR_COPIA: "Guardado de copia",
 };
-const MEDIDAS = {
-  BLOQUEO_AUTOMATICO_DE_CUENTA: "Bloqueo automático de la cuenta",
-  CONSULTA_FORENSE: "Consulta forense",
-};
 const formato = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 1 });
 
 const mostrar = (valor) => valor == null || valor === "" ? SIN_DATO : valor;
@@ -49,7 +45,7 @@ function Nivel({ nivel }) {
 }
 
 function ResumenForense({ data, esConsulta, id }) {
-  const { resumen_ejecutivo, usuario, evento_detonante, evaluacion_modelos } = data.reporte;
+  const { usuario, evento_detonante, evaluacion_modelos } = data.reporte;
   const score = numeroPuntaje(evaluacion_modelos?.score_final);
   const umbral = numeroPuntaje(evaluacion_modelos?.umbral_bloqueo);
 
@@ -82,7 +78,16 @@ function ResumenForense({ data, esConsulta, id }) {
           <Dato etiqueta="Fecha y hora del evento" valor={fecha(evento_detonante?.fecha)} />
         </dl>
       </div>
-      {resumen_ejecutivo && <p className={styles.textoResumen}>{resumen_ejecutivo}</p>}
+      {!esConsulta && data.activo === false && (
+        <div className={styles.levantamiento}>
+          <h4>Desbloqueo registrado</h4>
+          <dl className={styles.grilla}>
+            <Dato etiqueta="Desbloqueada por" valor={data.desbloqueado_por} />
+            <Dato etiqueta="Fecha y hora" valor={fecha(data.fecha_desbloqueo)} />
+            <Dato etiqueta="Justificación" valor={data.justificacion_desbloqueo} />
+          </dl>
+        </div>
+      )}
     </section>
   );
 }
@@ -311,39 +316,6 @@ function EvaluacionForense({ reporte, esConsulta, id }) {
   );
 }
 
-function AccionesForenses({ data, esConsulta, id }) {
-  const contencion = data.reporte.accion_contencion ?? {};
-  const recomendaciones = data.reporte.recomendaciones ?? [];
-  const medida = MEDIDAS[contencion.accion] ?? contencion.accion?.replaceAll("_", " ").toLowerCase();
-
-  return (
-    <section className={styles.seccion} data-pdf-section="keep">
-      <TituloSeccion id={id}>{esConsulta ? "Conclusiones y recomendaciones" : "Acción de contención y recomendaciones"}</TituloSeccion>
-      <dl className={styles.grilla}>
-        <Dato etiqueta="Medida registrada" valor={medida} />
-        <Dato etiqueta="Fecha de la medida" valor={fecha(contencion.fecha)} />
-        <Dato etiqueta="Alcance de la medida" valor={contencion.alcance} />
-      </dl>
-      {!esConsulta && data.activo === false && (
-        <div className={styles.levantamiento}>
-          <h4>Desbloqueo registrado</h4>
-          <dl className={styles.grilla}>
-            <Dato etiqueta="Desbloqueada por" valor={data.desbloqueado_por} />
-            <Dato etiqueta="Fecha y hora" valor={fecha(data.fecha_desbloqueo)} />
-            <Dato etiqueta="Justificación" valor={data.justificacion_desbloqueo} />
-          </dl>
-        </div>
-      )}
-      {recomendaciones.length > 0 && (
-        <div className={styles.recomendaciones}>
-          <h4>Recomendaciones al emitir el reporte</h4>
-          <ol>{recomendaciones.map((texto, i) => <li key={`${i}-${texto}`}>{texto}</li>)}</ol>
-        </div>
-      )}
-    </section>
-  );
-}
-
 export function ContenidoForense({ data, esConsulta, prefijoSecciones }) {
   const { reporte } = data;
   const integridad = data.integridad_verificada;
@@ -358,15 +330,14 @@ export function ContenidoForense({ data, esConsulta, prefijoSecciones }) {
           <TituloSeccion id={id("motivos")}>{esConsulta ? "Análisis del evento" : "Motivos del bloqueo"}</TituloSeccion>
           <Senales reporte={reporte} />
         </section>
-        <AccionesForenses data={data} esConsulta={esConsulta} id={id("acciones")} />
+        <EvaluacionForense reporte={reporte} esConsulta={esConsulta} id={id("modelos")} />
       </div>
 
       <IdentificacionForense data={data} esConsulta={esConsulta} id={id("identificacion")} />
       <ActividadForense reporte={reporte} id={id("actividad")} />
-      <EvaluacionForense reporte={reporte} esConsulta={esConsulta} id={id("modelos")} />
 
       <section className={styles.seccion} data-pdf-section="keep">
-        <h3>{esConsulta ? "Radar del comportamiento del usuario" : "Radar del comportamiento al bloqueo"}</h3>
+        <TituloSeccion id={id("radar")}>{esConsulta ? "Radar del comportamiento del usuario" : "Radar del comportamiento al bloqueo"}</TituloSeccion>
         <RadarComportamientoForense reporte={reporte} />
       </section>
 

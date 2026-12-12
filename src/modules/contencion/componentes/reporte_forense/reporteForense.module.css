@@ -246,14 +246,9 @@
   border-radius: 10px;
   background: var(--bg);
 }
-.textoResumen { color: var(--text); font-size: 14px; }
 .prioridades { display: grid; gap: inherit; }
 .ficha, .levantamiento { display: grid; gap: 8px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
 .levantamiento { border-color: var(--riesgo-bajo-borde); background: var(--riesgo-bajo-fondo); }
-.recomendaciones { display: grid; gap: 6px; padding: 10px 13px; border: 1px solid var(--accent-border); border-radius: 9px; background: #f7f4ff; }
-.recomendaciones ol { display: grid; gap: 7px; margin: 0; padding-inline-start: 19px; }
-.recomendaciones li { font-size: 14px; }
-.recomendaciones li::marker { color: #5b21b6; font-weight: 700; }
 
 .senales, .antecedentes, .desglose { margin: 0; }
 .senales { display: grid; gap: 8px; padding: 0; list-style: none; }
@@ -323,6 +318,7 @@
 
 @container (min-width: 940px) {
   .panel .prioridades { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .panel .prioridades .modelos { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container (max-width: 630px) {
